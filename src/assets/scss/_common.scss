@@ -1,0 +1,57 @@
+// 通用工具类：登录页既有 class 保留，新增页面统一尺寸体系。
+// v5：字阶语义化、字重层级、质感 partition 工具。
+
+// —— 兼容既有字号 class（内部改为 v5 字阶取值） ——
+.font12 { font-size: $fs-xs; }
+.font14 { font-size: $fs-base; }
+.font16 { font-size: $fs-lg; }
+.font18 { font-size: $fs-xl; }
+.font20 { font-size: $fs-2xl; }
+.font24 { font-size: 24px; }
+.font30 { font-size: 30px; }
+.font36 { font-size: $fs-4xl; }
+.font48 { font-size: 48px; }
+
+.text-secondary { color: $text-secondary; }
+.text-muted { color: $text-muted; }
+.text-primary-color { color: $color-primary; }
+.text-danger { color: $color-danger; }
+
+.pull-left { float: left; }
+.pull-right { float: right; }
+.ellipsis { @include ellipsis; }
+.flex-center { @include flex-center; }
+.flex-between { @include flex-between; }
+.card-surface { @include card; }
+
+// —— 入场动效工具类（v2） ——
+.animate-rise { animation: rise-in $dur-slow $ease-out both; }
+.animate-rise-1 { animation: rise-in $dur-slow $ease-out .06s both; }
+.animate-rise-2 { animation: rise-in $dur-slow $ease-out .12s both; }
+.animate-rise-3 { animation: rise-in $dur-slow $ease-out .18s both; }
+.animate-rise-4 { animation: rise-in $dur-slow $ease-out .24s both; }
+
+// —— v5 字阶 / 字重工具类：供页面统一调用，消除碎片字号 ——
+.u-eyebrow { font-size: $fs-2xs; font-weight: $fw-semibold; letter-spacing: .12em; color: $text-muted; }
+.u-caption { font-size: $fs-xs; color: $text-muted; }
+.u-body    { font-size: $fs-base; color: $text-secondary; line-height: $lh-base; }
+.u-title   { font-size: $fs-lg; font-weight: $fw-semibold; color: $text-primary; }
+.u-number  { @include number-font; }
+
+// 分区标题：左侧墨紫竖条（v5 · 由渐变改为实色 + 更克制尺寸）
+.section-title {
+  @include flex-between;
+  font-family: $font-title;
+  font-size: $fs-lg;
+  font-weight: $fw-semibold;
+  color: $text-primary;
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 14px;
+    margin-right: $sp-2;
+    border-radius: $radius-pill;
+    background: $color-primary;
+  }
+}

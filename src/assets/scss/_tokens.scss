@@ -1,0 +1,183 @@
+// ============================================================================
+// 设计令牌（规范源 · 三端同步）
+// 全站颜色 / 圆角 / 间距 / 字体 / 布局基准的唯一来源。
+// 业务代码禁止硬编码色值；ant-design-vue 侧统一走 src/theme/antd.ts。
+//
+// [v6 · 深靛夜空 Midnight Indigo] 从 v5「墨金」再进一步：主色由灰调墨紫
+// 改为更清澈沉稳的深靛蓝，香槟金提亮并新增青碧点睛色（严格小面积），
+// 中性色微调为暖调浅灰以承载留白。核心目标：呼吸感 + 视觉焦点 + 点睛。
+// 所有 v1/v2/v5 变量名原样保留，存量引用零回归。
+// ============================================================================
+
+// —— 主品牌色：深靛蓝 Midnight Indigo（v6 · 由墨紫去灰、增蓝、提对比） ——
+$brand-purple-50:  #F1F2F8;
+$brand-purple-100: #E3E6F1;
+$brand-purple-200: #C7CCE1;
+$brand-purple-300: #A2AACB;
+$brand-purple-400: #6E79A6;
+$brand-purple:     #2F3A5E; // 500 · 主色（深靛蓝，白字对比度约 10:1）
+$brand-purple-600: #26304E;
+$brand-purple-700: #1E253D;
+$brand-purple-800: #151A2B;
+
+// —— 强调色 A：香槟金 Champagne（v6 · 提亮，小字号/细线更清晰） ——
+$brand-yellow-50:  #FEFBF4;
+$brand-yellow-100: #F8F0DC;
+$brand-yellow-200: #EFDFB8;
+$brand-yellow:     #B89756; // 500 · 香槟金（提亮）
+$brand-yellow-600: #9A7A3F;
+$brand-yellow-700: #7A602F;
+
+// —— 强调色 B：赤陶 Terracotta（警示/减分/公告，保持） ——
+$brand-coral-50:  #FBF4F1;
+$brand-coral-100: #F4E4DD;
+$brand-coral:     #B56A50; // 500 · 赤陶
+$brand-coral-600: #985338;
+$brand-coral-700: #773E29;
+
+// —— 点睛色 C：青碧 Teal（v6 新增 · 严格小面积 ≤5%，用于 Hero 小标 / 发布 CTA） ——
+$brand-teal-50:  #EAF5F2;
+$brand-teal-100: #D2EBE5;
+$brand-teal:     #2E8B84; // 500 · 青碧
+$brand-teal-600: #236E68;
+$brand-teal-700: #1B554F;
+
+// 语义别名（v5/v6 · 提升可读性，等价指向）
+$brand-gold: $brand-yellow;
+$brand-terracotta: $brand-coral;
+$brand-accent: $brand-teal; // v6 点睛色
+
+// —— 中性墨阶（v6 · 微调为暖调浅灰，承载留白与纸张质感） ——
+$ink-900: #1C1C26;
+$ink-800: #292933;
+$ink-700: #3C3C47;
+$ink-600: #565660;
+$ink-500: #7B7B85;
+$ink-400: #A5A5AD;
+$ink-300: #CECED4;
+$ink-200: #E9E9EC;
+$ink-100: #F3F3F5;
+$ink-50:  #F8F8F9;
+
+// —— 语义令牌（v6 · 主色换深靛，新增点睛/成功优化） ——
+$color-primary:  $brand-purple;
+$color-success:  #2E8C69;
+$color-warning:  $brand-gold;
+$color-danger:   #C05248;
+$color-info:     #4A6FA5;
+$color-accent:   $brand-teal;
+
+$nav-dark:       $ink-800;
+$surface-dark:   $ink-700;
+$card-white:     #FFFFFF;
+$bg-page:        #F7F7F9; // v6 · 页面暖灰底，衬托白卡留白
+
+$text-primary:   $ink-800;
+$text-secondary: $ink-500;
+$text-muted:     $ink-400;
+$text-inverse:   #FFFFFF;
+$border-color:   $ink-200;
+
+// —— 圆角（v5 · 收敛，去掉过度圆润的廉价感） ——
+$radius-xs:   6px;
+$radius-sm:   8px;
+$radius-md:   11px;
+$radius-lg:   14px;
+$radius-xl:   18px;
+$radius-2xl:  22px;
+$radius-pill: 999px;
+
+// —— 间距（8pt 基准） ——
+$sp-1:  4px;
+$sp-2:  8px;
+$sp-3:  12px;
+$sp-4:  16px;
+$sp-5:  20px;
+$sp-6:  24px;
+$sp-8:  32px;
+$sp-10: 40px;
+$sp-12: 48px;
+
+// —— 阴影层级（v5 · 中性弥散，质感克制） ——
+$shadow-xs:      0 1px 2px rgba($ink-900, .04);
+$shadow-sm:      0 2px 8px rgba($ink-900, .05);
+$shadow-card:    0 2px 12px rgba($ink-900, .055); // v1 保留
+$shadow-elev:    0 6px 20px rgba($ink-900, .08);
+$shadow-elev-lg: 0 12px 32px rgba($ink-900, .11);
+$shadow-modal:   0 16px 48px rgba($ink-900, .16); // v1 保留
+// 兼容旧引用：由强发光弱化为含主色的柔和弥散，保留变量名
+$shadow-glow-purple: 0 6px 18px rgba($brand-purple, .16);
+
+// —— 渐变令牌（v6 · 深靛夜空 hero + 提亮金 + 青碧点睛） ——
+$grad-brand:  linear-gradient(135deg, #4A5680 0%, $brand-purple 55%, #232B47 100%);
+$grad-hero:   linear-gradient(135deg, #171D30 0%, #222B47 52%, #2E3A5F 100%);
+$grad-gold:   linear-gradient(135deg, #DCC184 0%, $brand-gold 100%);
+$grad-coral:  linear-gradient(135deg, #CF9078 0%, $brand-coral 100%);
+$grad-teal:   linear-gradient(135deg, #52A9A0 0%, $brand-teal 100%);
+$grad-dark:   linear-gradient(135deg, $ink-800, $ink-700);
+
+// —— 动效令牌（v2 保留） ——
+$ease-out:    cubic-bezier(.22, .61, .36, 1);
+$ease-in-out: cubic-bezier(.4, 0, .2, 1);
+$ease-spring: cubic-bezier(.34, 1.4, .64, 1);
+$dur-fast:    150ms;
+$dur-base:    240ms;
+$dur-slow:    400ms;
+
+// —— 字号比例（v5 · 语义化 6 级，压缩碎片字号） ——
+// 正文 14px / 辅助 12px / 角标 11px（下限），标题 18/24/32px
+$fs-2xs: 11px; // 角标 / 图表标签下限
+$fs-xs:  12px; // 辅助文字
+$fs-sm:  13px; // 次要正文
+$fs-base: 14px; // 正文基准
+$fs-lg:  16px; // 卡片标题
+$fs-xl:  18px; // 区块标题
+$fs-2xl: 22px; // 大标题
+$fs-3xl: 28px; // 页面主标题
+$fs-4xl: 36px; // 数字强调
+$fw-regular:  400;
+$fw-medium:   500;
+$fw-semibold: 600;
+$fw-bold:     700;
+$lh-tight:   1.25;
+$lh-base:    1.5;
+$lh-relaxed: 1.7;
+
+// —— 字体栈（v3 · 全系统统一现代无衬线，已移除忍者体） ——
+// 标题与正文统一走系统无衬线栈，零外部字体文件、零字体请求。
+// 中文字符逐字回退，兼顾 Windows / macOS / 移动端的字形覆盖。
+$font-title:  'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+$font-body:   'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+$font-number: 'Inter', 'SF Pro Display', -apple-system, 'Segoe UI', sans-serif;
+
+// —— 布局 ——
+$sidebar-width: 232px;
+$topbar-height: 64px;
+$content-max: 1440px;
+$mini-width: 375px;
+$mini-height: 812px;
+
+// —— 响应式断点与容器宽度（v4 · 灵动岛 + iPad 适配） ——
+// 断点取自 iOS 设备逻辑像素宽度：[平台]
+//   iPhone 全系 < 500px（含 16 Pro Max 440px）
+//   iPad mini 竖屏 744px / iPad 竖屏 768~834px / iPad Pro 12.9 竖屏 1024px
+//   iPad 横屏 1024~1366px
+$bp-phone-max: 719px;   // 手机上限：小于此值走单栏满宽
+$bp-tablet: 720px;      // 平板起点：iPad mini 竖屏起
+$bp-tablet-wide: 1024px;// 平板横屏 / 大屏 iPad 竖屏
+$bp-desktop: 1200px;    // 桌面预览上限
+
+$container-tablet: 900px;  // 平板竖屏内容容器（双栏）
+$container-wide: 1120px;   // 平板横屏内容容器（双栏宽松）
+$container-max: 1200px;    // 桌面预览容器上限
+
+// 安全区回退值：无 viewport-fit=cover 时 env() 恒为 0，此处统一兜底
+$safe-top:    env(safe-area-inset-top, 0px);
+$safe-bottom: env(safe-area-inset-bottom, 0px);
+$safe-left:   env(safe-area-inset-left, 0px);
+$safe-right:  env(safe-area-inset-right, 0px);
+
+// —— 兼容旧引用（租户端过渡层，T05 可清理） ——
+$primary: $color-primary;
+$bg-dark: $nav-dark;
+$text-color: $text-inverse;

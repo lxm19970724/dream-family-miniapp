@@ -1,0 +1,15 @@
+// 字体（v3）：全系统统一系统无衬线栈，零外部字体文件、零网络请求。
+// 忍者体（FZBaiZhouRenZheTiS）已全站移除，不再注册 @font-face。
+
+.font-title {
+  font-family: $font-title;
+}
+
+.font-number {
+  font-family: $font-number;
+}
+
+// 兼容旧引用：font-ninja 指向统一的现代字体栈，避免类名断点。
+.font-ninja {
+  font-family: $font-body;
+}

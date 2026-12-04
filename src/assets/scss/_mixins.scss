@@ -1,0 +1,186 @@
+// 通用 SCSS mixin（规范源 · 三端同步）
+// v2：新增品牌卡片、氛围背景、可点击反馈、标题字体、滚动隐藏等质感 mixin。
+
+@mixin flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@mixin ellipsis-lines($lines: 2) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: $lines;
+  overflow: hidden;
+}
+
+@mixin card {
+  background: $card-white;
+  border: 1px solid $border-color;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+}
+
+// 精致卡片：1px 微描边 + 柔和分层阴影（v5 · 去掉廉价的高光堆叠）
+@mixin card-elevated {
+  background: $card-white;
+  border: 1px solid rgba($ink-900, .04);
+  border-radius: $radius-lg;
+  box-shadow: $shadow-sm;
+}
+
+// 品牌质感背景（v6 · 深靛夜空渐变，去发光）
+@mixin brand-hero {
+  background: $grad-hero;
+  color: $text-inverse;
+  position: relative;
+  overflow: hidden;
+}
+
+// v6 浅色页头：白底 + 深色文字 + 底部细线，让深色只留给内容 Hero 一个焦点
+@mixin surface-header {
+  position: relative;
+  background: $card-white;
+  color: $text-primary;
+  border-bottom: 1px solid rgba($ink-900, .05);
+  overflow: hidden;
+}
+
+// 可点击元素：按压反馈 + 焦点环 + 动效（v2）
+@mixin pressable($scale: .97) {
+  cursor: pointer;
+  transition: transform $dur-fast $ease-out, box-shadow $dur-base $ease-out, background $dur-fast $ease-out;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  &:active { transform: scale($scale); }
+  &:focus-visible { outline: 2px solid rgba($brand-purple, .45); outline-offset: 2px; }
+}
+
+// 标题字体（v5 · 由 400 提到 600，建立字重层级）
+@mixin title-font {
+  font-family: $font-title;
+  font-weight: $fw-semibold;
+}
+
+// 数字字体：等宽数字对齐（v2）
+@mixin number-font {
+  font-family: $font-number;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+}
+
+@mixin mini-only {
+  @media (max-width: $bp-phone-max) {
+    @content;
+  }
+}
+
+@mixin desktop-only {
+  @media (min-width: $bp-tablet) {
+    @content;
+  }
+}
+
+// —— 响应式断点（v4 · 灵动岛 + iPad 适配） ——
+// 手机：< 720px，单栏满宽；平板：≥ 720px 双栏；大屏平板：≥ 1024px
+@mixin phone-only {
+  @media (max-width: ($bp-tablet - 1px)) {
+    @content;
+  }
+}
+@mixin tablet-up {
+  @media (min-width: $bp-tablet) {
+    @content;
+  }
+}
+@mixin tablet-wide-up {
+  @media (min-width: $bp-tablet-wide) {
+    @content;
+  }
+}
+@mixin desktop-up {
+  @media (min-width: $bp-desktop) {
+    @content;
+  }
+}
+
+// 平板双栏栅格：默认 2 列；传入 $cols 可覆盖（KPI 仍用 3 列由页面自行声明）
+@mixin tablet-grid($cols: 2, $gap: $sp-4) {
+  @include tablet-up {
+    display: grid;
+    grid-template-columns: repeat($cols, minmax(0, 1fr));
+    gap: $gap;
+  }
+}
+
+// 安全区内边距：四向 env()，支持灵动岛 / Home Indicator / 横屏刘海
+@mixin safe-inset-padding($top: false, $bottom: false, $horizontal: false) {
+  @if $top { padding-top: calc(#{$top} + #{$safe-top}); }
+  @if $bottom { padding-bottom: calc(#{$bottom} + #{$safe-bottom}); }
+  @if $horizontal {
+    padding-left: calc(#{$horizontal} + #{$safe-left});
+    padding-right: calc(#{$horizontal} + #{$safe-right});
+  }
+}
+
+// 平板浮层：由底部抽屉改为居中对话框（更贴合 iPad 大屏交互）
+// 用法：在需要改造的面板选择器内 @include tablet-dialog(640px);
+@mixin tablet-dialog($width: 640px) {
+  @include tablet-up {
+    bottom: auto;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: calc(100% - #{$sp-10});
+    max-width: $width;
+    max-height: min(80vh, 720px);
+    border-radius: $radius-2xl;
+    box-shadow: $shadow-modal;
+    animation: fade-in $dur-base $ease-out both;
+  }
+}
+
+@mixin focus-ring($color: $brand-purple) {
+  &:focus-visible {
+    outline: 2px solid rgba($color, .35);
+    outline-offset: 2px;
+  }
+}
+
+@mixin scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgba($nav-dark, .18) transparent;
+  &::-webkit-scrollbar { width: 6px; height: 6px; }
+  &::-webkit-scrollbar-thumb { background: rgba($nav-dark, .18); border-radius: $radius-pill; }
+  &::-webkit-scrollbar-track { background: transparent; }
+}
+
+// 隐藏滚动条但保留滚动（v2 · 用于横向 tab / 轮播）
+@mixin scroll-hidden {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+// 顶部细高光（v2 · 卡片质感）
+@mixin top-gloss($color: rgba($text-inverse, .18)) {
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, $color, transparent);
+    pointer-events: none;
+  }
+}

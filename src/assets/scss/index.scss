@@ -1,0 +1,60 @@
+@import './_css-vars.scss';
+@import './_reset.scss';
+@import './_font.scss';
+@import './_common.scss';
+
+// ============================================================================
+// 全局动效关键帧（v2 · 品牌精致升级）
+// 统一入场、轻提示、呼吸、浮动四类微动效，供各页面复用。
+// ============================================================================
+
+// 卡片 / 区块入场：轻微上浮 + 淡入
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+// 底部浮层入场
+@keyframes sheet-up {
+  from { transform: translateX(-50%) translateY(100%); }
+  to   { transform: translateX(-50%) translateY(0); }
+}
+
+// 遮罩淡入
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+// 强调呼吸（公告 / 新消息点）
+@keyframes breathe {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: .65; transform: scale(.94); }
+}
+
+// 品牌氛围光晕缓慢浮动
+@keyframes drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(-6px, -8px, 0) scale(1.08); }
+}
+
+// 轮播指示点脉冲
+@keyframes dot-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.25); }
+}
+
+// Toast 轻弹出
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(8px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+// 尊重系统「减少动态效果」偏好
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
