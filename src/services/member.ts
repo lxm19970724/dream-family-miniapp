@@ -5,8 +5,8 @@
 import { request } from '@/api/http'
 import { fmtTime } from '@/api/adapters'
 import type {
-  PointDeduction, PointFlowRow, PointApplyItem, PointApplication, RegionCount,
-  AbyssReport, TeamView, Announcement,
+  PointDeduction, PointFlowRow, PointApplyItem, PointApplication,
+  AbyssReport, TeamView, Announcement, GeoStat, GeoFeatureCollection,
 } from '@/types'
 
 interface PageResult<T> { list: T[]; total: number }
@@ -29,6 +29,12 @@ export function getMyLedger(keyword = ''): Promise<PointFlowRow[]> {
   }).then((res) => (res?.list ?? []).map(adaptLedgerRow))
 }
 
+/** 后端自动流水可能把上传人或空值写成字符串 "none"，统一展示为「系统」 */
+function displayOperator(raw: Record<string, unknown>): string {
+  const value = String(raw.operatorName ?? raw.operator ?? '').trim()
+  return !value || /^(none|null|undefined)$/i.test(value) ? '系统' : value
+}
+
 function adaptLedgerRow(raw: Record<string, unknown>): PointFlowRow {
   const amount = Number(raw.amount ?? 0)
   const rawType = String(raw.type ?? '')
@@ -42,7 +48,7 @@ function adaptLedgerRow(raw: Record<string, unknown>): PointFlowRow {
     time: String(raw.time ?? ''),
     amount,
     reason: String(raw.reason ?? '—'),
-    operator: String(raw.operatorName ?? raw.operator ?? '系统'),
+    operator: displayOperator(raw),
     kind: amount >= 0 ? 'gain' : 'loss',
     tag: TYPE_TAG[rawType] ?? rawType ?? '积分变动',
     appealStatus,
@@ -175,10 +181,16 @@ export function defaultCaptainNotice(teamName: string, newCaptainName: string): 
 }
 
 /** ===== 地域分布（聚合，仅人数，不暴露成员姓名） ===== */
-export function getGeoStats(level = 1, parent = ''): Promise<RegionCount[]> {
-  return request<RegionCount[]>('/geo/stats', {
+// 后端返回 { adcode, count }，组件按 adcode 关联行政区 GeoJSON 着色
+export function getGeoStats(level = 1, parent = ''): Promise<GeoStat[]> {
+  return request<GeoStat[]>('/geo/stats', {
     params: { level, ...(parent ? { parent } : {}) },
   })
+}
+
+/** 行政区 GeoJSON 切片：adcode=100000 为全国省级，省码为其下市级，以此类推 */
+export function getGeoGeometry(adcode: string): Promise<GeoFeatureCollection | null> {
+  return request<GeoFeatureCollection | null>(`/geo/map/${encodeURIComponent(adcode)}`)
 }
 
 /** ===== 公告（成员只读已发布） ===== */

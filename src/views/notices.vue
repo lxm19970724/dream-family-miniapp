@@ -107,12 +107,12 @@ function open(a: Announcement): void { active.value = a }
 <style scoped lang="scss">
 .mini-notices {
   padding-bottom: $sp-6;
-  &__kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: $sp-2; padding: $sp-4 $sp-4 0; }
+  &__kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: $sp-2; padding: $section-gap $sp-4 0; }
   :deep(.kpi-card) { padding: $sp-3 $sp-1; }
   :deep(.kpi-card__value) { font-size: 18px; }
   :deep(.kpi-card__label) { font-size: 12px; }
 
-  &__list { margin: $sp-4 $sp-4 0; }
+  &__list { margin: $section-gap $sp-4 0; }
   &__tabs { @include flex-center; gap: $sp-2; margin-bottom: $sp-3; button { flex: 1; padding: 8px; border-radius: $radius-pill; background: $card-white; color: $text-secondary; font-size: 12px; box-shadow: $shadow-xs; transition: all $dur-base $ease-out; &.is-active { background: $grad-brand; color: $text-inverse; font-weight: 600; box-shadow: $shadow-glow-purple; } } }
   &__state { padding: $sp-10 $sp-4; text-align: center; color: $text-muted; font-size: 12px; }
 
@@ -139,12 +139,12 @@ function open(a: Announcement): void { active.value = a }
 // —— 平板适配（≥720px）：公告双栏 + 居中对话框 ——
 @include tablet-up {
   .mini-notices {
-    &__kpis { gap: $sp-4; padding: $sp-6 $sp-6 0; }
+    &__kpis { gap: $sp-4; padding: $section-gap-lg $sp-6 0; }
     :deep(.kpi-card) { padding: $sp-5 $sp-2; }
     :deep(.kpi-card__value) { font-size: 24px; }
     :deep(.kpi-card__label) { font-size: 12px; }
     // 公告双栏
-    &__list { margin: $sp-5 $sp-6 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: $sp-4; align-content: start; }
+    &__list { margin: $section-gap-lg $sp-6 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: $sp-4; align-content: start; }
     &__tabs button { padding: 10px; font-size: 13px; }
     &__item { margin-bottom: 0; padding: $sp-5; }
     &__item h3 { font-size: 16px; }

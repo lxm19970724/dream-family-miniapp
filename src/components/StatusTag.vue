@@ -42,6 +42,8 @@ const text = computed(() => props.label || props.value)
 </template>
 
 <style scoped lang="scss">
+@use 'sass:color' as sc;
+
 .status-tag {
   display: inline-flex;
   align-items: center;
@@ -63,7 +65,7 @@ const text = computed(() => props.label || props.value)
   &.tone-purple { background: rgba($brand-purple, .08); color: $brand-purple-600; }
   &.tone-coral  { background: rgba($brand-coral, .1); color: $brand-coral-600; }
   &.tone-yellow { background: rgba($brand-gold, .13); color: $brand-yellow-700; }
-  &.tone-green  { background: rgba($color-success, .1); color: darken($color-success, 8%); }
+  &.tone-green  { background: rgba($color-success, .1); color: sc.adjust($color-success, $lightness: -8%); }
   &.tone-blue   { background: rgba($color-info, .1); color: $color-info; }
   &.tone-gray   { background: rgba($ink-500, .08); color: $text-secondary; }
 }

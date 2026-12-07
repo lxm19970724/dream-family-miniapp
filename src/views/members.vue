@@ -130,13 +130,13 @@ function regionOf(m: Member): string {
   @media (min-width: $bp-tablet) and (max-height: 500px) { height: calc(100vh - 64px - #{$safe-bottom}); }
   > * { flex-shrink: 0; }
   &__scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: $sp-6; }
-  &__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: $sp-2; padding: $sp-4 $sp-4 0;
+  &__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: $sp-2; padding: $section-gap $sp-4 0;
     > div { @include flex-center; flex-direction: column; gap: 4px; padding: $sp-3 0; border-radius: $radius-md; background: $card-white; box-shadow: $shadow-sm;
       span { font-size: 11px; color: $text-muted; } strong { font-size: 18px; color: $color-primary; } }
-    @include tablet-up { padding: $sp-5 $sp-6 0; strong { font-size: 22px; } }
+    @include tablet-up { padding: $section-gap-lg $sp-6 0; strong { font-size: 22px; } }
   }
-  &__panel { margin: $sp-4 $sp-4 0; padding: $sp-3 $sp-4 0; border-radius: $radius-lg; background: $card-white; box-shadow: $shadow-sm;
-    @include tablet-up { margin: $sp-5 $sp-6 0; padding: $sp-4 $sp-5 0; }
+  &__panel { margin: $section-gap $sp-4 0; padding: $sp-3 $sp-4 0; border-radius: $radius-lg; background: $card-white; box-shadow: $shadow-sm;
+    @include tablet-up { margin: $section-gap-lg $sp-6 0; padding: $sp-4 $sp-5 0; }
   }
   &__list { margin: $sp-2 $sp-4 0; padding: 0 $sp-4 $sp-4; border-radius: 0 0 $radius-lg $radius-lg; background: $card-white;
     @include tablet-up { margin: $sp-2 $sp-6 0; padding: 0 $sp-5 $sp-5; }

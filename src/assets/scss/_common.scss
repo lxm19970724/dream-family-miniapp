@@ -1,5 +1,7 @@
 // 通用工具类：登录页既有 class 保留，新增页面统一尺寸体系。
 // v5：字阶语义化、字重层级、质感 partition 工具。
+@use './_tokens.scss' as *;
+@use './_mixins.scss' as *;
 
 // —— 兼容既有字号 class（内部改为 v5 字阶取值） ——
 .font12 { font-size: $fs-xs; }

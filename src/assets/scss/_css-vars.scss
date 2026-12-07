@@ -1,6 +1,7 @@
 // 由 _tokens.scss 输出 CSS 自定义属性：小程序端 H5 直接使用 var(--*)。
 // 仅在 index.scss 引入一次，避免重复输出。
 // v2：新增色阶 / 阴影 / 渐变 / 动效 / 字号的变量映射。
+@use './_tokens.scss' as *;
 
 :root {
   // 品牌色阶

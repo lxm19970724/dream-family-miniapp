@@ -187,19 +187,19 @@ function fmtDamage(n: number): string {
 .mini-records {
   padding-bottom: $sp-6;
   &__switch {
-    display: flex; gap: $sp-2; padding: $sp-4 $sp-4 0;
+    display: flex; gap: $sp-2; padding: $section-gap $sp-4 0;
     a { flex: 1; padding: 8px 0; border-radius: $radius-pill; background: $card-white; color: $text-secondary; font-size: 12px; text-align: center; box-shadow: $shadow-xs; @include pressable;
       &.is-active { background: $grad-brand; color: $text-inverse; font-weight: 600; box-shadow: $shadow-glow-purple; } }
-    @include tablet-up { padding: $sp-6 $sp-6 0; a { padding: 11px 0; font-size: 13px; } }
+    @include tablet-up { padding: $section-gap-lg $sp-6 0; a { padding: 11px 0; font-size: 13px; } }
   }
   &__state { padding: $sp-10 $sp-4; text-align: center; color: $text-muted; font-size: 12px; &.is-error { color: $color-danger; } }
 
-  &__hero { @include brand-hero; position: relative; margin: $sp-4 $sp-4 0; padding: $sp-5 $sp-4; border-radius: $radius-xl; box-shadow: 0 12px 32px rgba($brand-purple-700, .28); overflow: hidden; }
+  &__hero { @include brand-hero; position: relative; margin: $section-gap $sp-4 0; padding: $sp-5 $sp-4; border-radius: $radius-xl; box-shadow: 0 12px 32px rgba($brand-purple-700, .28); overflow: hidden; }
   &__hero-glow { position: absolute; width: 180px; height: 180px; top: -80px; right: -60px; border-radius: 50%; background: radial-gradient(circle, rgba($brand-purple-300, .5), transparent 68%); filter: blur(6px); animation: drift 10s $ease-in-out infinite; }
   &__hero-top { position: relative; z-index: 1; @include flex-between; span { font-size: 11px; color: rgba($text-inverse, .8); } strong { @include title-font; font-size: 28px; color: $brand-yellow; } }
   &__hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: $sp-2; margin-top: $sp-5; > div { @include flex-center; flex-direction: column; gap: 4px; padding: $sp-3 0; border-radius: $radius-md; background: rgba($text-inverse, .1); span { font-size: 12px; color: rgba($text-inverse, .7); } strong { font-size: 16px; color: $text-inverse; &.is-absent { color: $brand-coral-100; } &.is-ok { color: #A8F0C8; } } } }
 
-  &__trend, &__history { margin: $sp-4 $sp-4 0; padding: $sp-4; border-radius: $radius-lg; background: $card-white; box-shadow: $shadow-sm; h2 { @include title-font; @include flex-center; justify-content: flex-start; gap: $sp-2; font-size: 15px; margin-bottom: $sp-4; } }
+  &__trend, &__history { margin: $section-gap $sp-4 0; padding: $sp-4; border-radius: $radius-lg; background: $card-white; box-shadow: $shadow-sm; h2 { @include title-font; @include flex-center; justify-content: flex-start; gap: $sp-2; font-size: 15px; margin-bottom: $sp-4; } }
   &__bar { width: 3px; height: 14px; border-radius: $radius-pill; background: $grad-brand; }
 
   &__chart { display: flex; align-items: flex-end; gap: $sp-2; height: 150px; padding-bottom: $sp-1; }
@@ -220,11 +220,11 @@ function fmtDamage(n: number): string {
 // —— 平板适配（≥720px）：战报横幅/图表/表格放大（表格本身多列，不做双栏并排） ——
 @include tablet-up {
   .mini-records {
-    &__hero { margin: $sp-6 $sp-6 0; padding: $sp-6; }
+    &__hero { margin: $section-gap-lg $sp-6 0; padding: $sp-6; }
     &__hero-top strong { font-size: 36px; } &__hero-top span { font-size: 13px; }
     &__hero-grid { gap: $sp-4; margin-top: $sp-6; > div { padding: $sp-4 0; span { font-size: 12px; } strong { font-size: 20px; } } }
     // 趋势与历史并排
-    &__trend, &__history { margin: $sp-5 $sp-6 0; padding: $sp-5; h2 { font-size: 18px; } }
+    &__trend, &__history { margin: $section-gap-lg $sp-6 0; padding: $sp-5; h2 { font-size: 18px; } }
     &__chart { height: 200px; gap: $sp-3; }
     &__chart-value { font-size: 11px; }
     &__chart-label { font-size: 11px; }

@@ -1,13 +1,14 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { resolve } from 'path'
+import { fileURLToPath, URL } from 'node:url'
 
 // 三端统一：@ → src；SCSS 自动注入令牌与 mixin。
+// 用 import.meta.url 解析路径，避免 __dirname（Vite future configLoader:'native' 下不支持）。
 export default defineConfig({
   plugins: [vue()],
   resolve: {
     alias: {
-      '@': resolve(__dirname, 'src'),
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
   css: {
@@ -15,8 +16,8 @@ export default defineConfig({
       scss: {
         charset: false,
         additionalData: `
-          @import "@/assets/scss/_tokens.scss";
-          @import "@/assets/scss/_mixins.scss";
+          @use "@/assets/scss/_tokens.scss" as *;
+          @use "@/assets/scss/_mixins.scss" as *;
         `,
       },
     },

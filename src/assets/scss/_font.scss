@@ -1,5 +1,6 @@
 // 字体（v3）：全系统统一系统无衬线栈，零外部字体文件、零网络请求。
 // 忍者体（FZBaiZhouRenZheTiS）已全站移除，不再注册 @font-face。
+@use './_tokens.scss' as *;
 
 .font-title {
   font-family: $font-title;

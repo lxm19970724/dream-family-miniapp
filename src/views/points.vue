@@ -367,15 +367,15 @@ const activeDeductions = computed(() => deductions.value.filter((d) => d.status 
   > * { flex-shrink: 0; }
   &__scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: $sp-6; }
   &__apply-btn { padding: 6px 14px; border-radius: $radius-pill; background: $brand-purple; color: $text-inverse; font-size: $fs-xs; font-weight: $fw-semibold; @include pressable; }
-  &__kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: $sp-2; padding: $sp-4 $sp-4 0; }
-  &__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: $sp-2; padding: $sp-4 $sp-4 0;
+  &__kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: $sp-2; padding: $section-gap $sp-4 0; }
+  &__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: $sp-2; padding: $section-gap $sp-4 0;
     a { @include flex-center; justify-content: flex-start; gap: $sp-2; padding: $sp-3; border-radius: $radius-md; background: $card-white; box-shadow: $shadow-sm; @include pressable;
       > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; strong { font-size: 12px; color: $text-primary; font-weight: 600; } small { font-size: 11px; color: $text-muted; } } }
     &-glyph { @include flex-center; flex-shrink: 0; width: 30px; height: 30px; border-radius: $radius-sm; background: rgba($brand-purple, .1); color: $brand-purple; font-size: 16px; }
     &-arrow { color: $text-muted; font-size: 16px; }
-    @include tablet-up { padding: $sp-5 $sp-6 0; a { padding: $sp-4; } }
+    @include tablet-up { padding: $section-gap-lg $sp-6 0; a { padding: $sp-4; } }
   }
-  &__deduct, &__flows { margin: $sp-4 $sp-4 0; padding: $sp-4; border-radius: $radius-lg; background: $card-white; box-shadow: $shadow-sm; h2 { @include title-font; @include flex-center; justify-content: flex-start; gap: $sp-2; font-size: 15px; margin-bottom: $sp-3; small { font-size: 12px; font-weight: 400; color: $text-muted; } } }
+  &__deduct, &__flows { margin: $section-gap $sp-4 0; padding: $sp-4; border-radius: $radius-lg; background: $card-white; box-shadow: $shadow-sm; h2 { @include title-font; @include flex-center; justify-content: flex-start; gap: $sp-2; font-size: 15px; margin-bottom: $sp-3; small { font-size: 12px; font-weight: 400; color: $text-muted; } } }
   &__bar { width: 3px; height: 14px; border-radius: $radius-pill; background: $grad-brand; }
   &__app { padding: $sp-3 0; border-bottom: 1px solid $border-color; &:last-child { border-bottom: none; padding-bottom: 0; }
     &-head { @include flex-between; gap: $sp-2; strong { flex: 1; min-width: 0; font-size: 12px; color: $text-primary; font-weight: 600; @include ellipsis; } .number-font { font-size: 13px; font-weight: 650; color: $color-success; } }
@@ -418,8 +418,8 @@ const activeDeductions = computed(() => deductions.value.filter((d) => d.status 
 @include tablet-up {
   .mini-points {
     &__apply-btn { font-size: 12px; padding: 8px 14px; }
-    &__kpis { grid-template-columns: repeat(4, 1fr); gap: $sp-4; padding: $sp-6 $sp-6 0; }
-    &__deduct, &__flows { margin: $sp-5 $sp-6 0; padding: $sp-5; h2 { font-size: 18px; } }
+    &__kpis { grid-template-columns: repeat(4, 1fr); gap: $sp-4; padding: $section-gap-lg $sp-6 0; }
+    &__deduct, &__flows { margin: $section-gap-lg $sp-6 0; padding: $sp-5; h2 { font-size: 18px; } }
     &__filters button { padding: 8px 18px; font-size: 12px; }
     &__search { font-size: 13px; padding: 11px 14px; }
     // 时间线双栏

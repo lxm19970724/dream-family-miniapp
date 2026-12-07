@@ -1,7 +1,7 @@
-@import './_css-vars.scss';
-@import './_reset.scss';
-@import './_font.scss';
-@import './_common.scss';
+@use './_css-vars.scss';
+@use './_reset.scss';
+@use './_font.scss';
+@use './_common.scss';
 
 // ============================================================================
 // 全局动效关键帧（v2 · 品牌精致升级）
@@ -14,8 +14,14 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
-// 底部浮层入场
+// 底部浮层入场（普通定位：transform 只负责纵向位移）
 @keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+// 底部浮层入场（left:50% + translateX(-50%) 居中的浮层专用）
+@keyframes sheet-up-centered {
   from { transform: translateX(-50%) translateY(100%); }
   to   { transform: translateX(-50%) translateY(0); }
 }

@@ -262,15 +262,15 @@ function confirmReject(): void {
   > * { flex-shrink: 0; }
   &__scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: $sp-6; }
 
-  &__approval-entry { @include flex-center; justify-content: flex-start; gap: $sp-3; margin: $sp-4 $sp-4 0; padding: $sp-3 $sp-4; border-radius: $radius-lg; background: $grad-brand; color: $text-inverse; box-shadow: $shadow-glow-purple; @include pressable;
+  &__approval-entry { @include flex-center; justify-content: flex-start; gap: $sp-3; margin: $section-gap $sp-4 0; padding: $sp-3 $sp-4; border-radius: $radius-lg; background: $grad-brand; color: $text-inverse; box-shadow: $shadow-glow-purple; @include pressable;
     > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; strong { font-size: 13px; font-weight: 600; } small { font-size: 11px; opacity: .8; } }
     &-icon { @include flex-center; flex-shrink: 0; width: 30px; height: 30px; border-radius: $radius-pill; background: rgba($text-inverse, .18); font-size: 15px; font-weight: 700; }
     &-arrow { font-size: 18px; opacity: .8; }
-    @include tablet-up { margin: $sp-5 $sp-6 0; padding: $sp-4 $sp-5; }
+    @include tablet-up { margin: $section-gap-lg $sp-6 0; padding: $sp-4 $sp-5; }
   }
-  &__tabs { display: flex; gap: $sp-2; padding: $sp-4 $sp-4 0; button { flex: 1; padding: 8px 0; border-radius: $radius-pill; background: $card-white; color: $text-secondary; font-size: 12px; box-shadow: $shadow-xs; @include pressable; &.is-active { background: $grad-brand; color: $text-inverse; font-weight: 600; box-shadow: $shadow-glow-purple; } } }
+  &__tabs { display: flex; gap: $sp-2; padding: $section-gap $sp-4 0; button { flex: 1; padding: 8px 0; border-radius: $radius-pill; background: $card-white; color: $text-secondary; font-size: 12px; box-shadow: $shadow-xs; @include pressable; &.is-active { background: $grad-brand; color: $text-inverse; font-weight: 600; box-shadow: $shadow-glow-purple; } } }
   &__state { padding: $sp-10 $sp-4; text-align: center; color: $text-muted; font-size: 12px; }
-  &__card { margin: $sp-4 $sp-4 0; padding: $sp-4; border-radius: $radius-lg; background: $card-white; box-shadow: $shadow-sm; h2 { @include title-font; @include flex-center; justify-content: flex-start; gap: $sp-2; font-size: 15px; margin-bottom: $sp-3; small { font-size: 11px; font-weight: 400; color: $text-muted; } } > input[type='search'] { width: 100%; padding: 9px 12px; border: 1px solid $border-color; border-radius: $radius-md; background: $ink-50; font-size: 12px; &:focus { border-color: $brand-purple; } } }
+  &__card { margin: $section-gap $sp-4 0; padding: $sp-4; border-radius: $radius-lg; background: $card-white; box-shadow: $shadow-sm; h2 { @include title-font; @include flex-center; justify-content: flex-start; gap: $sp-2; font-size: 15px; margin-bottom: $sp-3; small { font-size: 11px; font-weight: 400; color: $text-muted; } } > input[type='search'] { width: 100%; padding: 9px 12px; border: 1px solid $border-color; border-radius: $radius-md; background: $ink-50; font-size: 12px; &:focus { border-color: $brand-purple; } } }
   &__bar { width: 3px; height: 14px; border-radius: $radius-pill; background: $grad-brand; }
 
   &__members { max-height: 220px; overflow-y: auto; margin-top: $sp-3; display: grid; gap: 2px; button { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: $sp-2 $sp-3; border-radius: $radius-sm; text-align: left; strong { font-size: 12px; color: $text-primary; } small { font-size: 11px; color: $text-muted; } &.is-active { background: rgba($color-primary, .08); box-shadow: inset 2px 0 0 $color-primary; } } }
@@ -302,8 +302,8 @@ function confirmReject(): void {
 
 @include tablet-up {
   .mini-points-admin {
-    &__tabs { padding: $sp-6 $sp-6 0; button { padding: 11px 0; font-size: 13px; } }
-    &__card { margin: $sp-5 $sp-6 0; padding: $sp-5; h2 { font-size: 18px; } }
+    &__tabs { padding: $section-gap-lg $sp-6 0; button { padding: 11px 0; font-size: 13px; } }
+    &__card { margin: $section-gap-lg $sp-6 0; padding: $sp-5; h2 { font-size: 18px; } }
     &__members { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 280px; }
     &__field input, &__field textarea { font-size: 13px; padding: 11px 13px; }
     &__submit { font-size: 14px; padding: 14px; }

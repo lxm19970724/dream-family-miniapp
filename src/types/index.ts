@@ -174,17 +174,29 @@ export interface Announcement {
   tag?: string
 }
 
-export interface Comment { name: string; text: string }
+export interface Comment {
+  /** 评论人 memberId（历史数据可能为空） */
+  memberId?: string
+  name: string
+  text: string
+  /** 评论时间 yyyy-MM-dd HH:mm */
+  time?: string
+}
 
 export interface Moment {
   id: string
   memberId: string
+  /** 作者昵称 / 头像：后端从成员表填充，避免只拿到 memberId */
+  memberName?: string
+  memberAvatar?: string
   content: string
   images: string[]
   time: string
   likes: number
-  /** 点赞人 memberId 列表：前端据此判断是否已赞、可否取消 */
+  /** 点赞人昵称列表：后端从点赞明细表填充 */
   likedBy: string[]
+  /** 当前登录成员是否已赞：后端权威判定 */
+  likedByMe?: boolean
   comments: Comment[]
 }
 
@@ -303,6 +315,26 @@ export interface TeamView {
   members: { id: string; name: string; account: string; captain: boolean; challengeCount: number }[]
 }
 export interface RegionCount { name: string; count: number; code?: string }
+
+/** 后端 /geo/stats 原始聚合：只有 adcode + 人数，无成员身份 */
+export interface GeoStat { adcode: string; count: number }
+
+/** 行政区 GeoJSON（后端 /geo/map/{adcode} 返回） */
+export interface GeoFeatureCollection {
+  type: 'FeatureCollection'
+  features: {
+    type: 'Feature'
+    geometry: { type: string; coordinates: unknown }
+    properties: {
+      name: string
+      adcode: number
+      center?: number[]
+      centroid?: number[]
+      level?: string
+      [key: string]: unknown
+    }
+  }[]
+}
 
 /** 积分流水统一展示行（合并 ledger / deduction / application） */
 export interface PointFlowRow {

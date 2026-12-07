@@ -17,6 +17,7 @@ export type EntryIconName =
   | 'map'       // 成员分布：地图定位
   | 'abyss'     // 全员战报：盾牌 + 人群（家族管理视角）
   | 'pointsAdmin' // 积分管理：带加减号的账本（家族管理视角）
+  | 'content'   // 内容管理：文档 + 设置线（家族管理视角）
 
 interface Props {
   name: EntryIconName
@@ -105,6 +106,13 @@ const svgStyle = computed(() => ({ width: `${props.size}px`, height: `${props.si
       <circle cx="9.5" cy="11" r="1.6" />
       <circle cx="14.5" cy="11" r="1.6" />
       <path d="M6.8 16c.7-1.5 2-2.3 2.7-2.3s2 .8 2.7 2.3M11.8 16c.7-1.5 2-2.3 2.7-2.3s2 .8 2.7 2.3" />
+    </g>
+
+    <!-- 内容管理：文档 + 设置线（家族管理视角，与家族公告/动态区分） -->
+    <g v-else-if="name === 'content'">
+      <path d="M6 3h8l4 4v14H6V3Z" />
+      <path d="M14 3v4h4" />
+      <path d="M9 11h6M9 14h6M9 17h4" />
     </g>
   </svg>
 </template>

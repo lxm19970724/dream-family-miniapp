@@ -124,7 +124,7 @@ async function submit(): Promise<void> {
     @include flex-center;
     position: relative;
     gap: $sp-4;
-    margin: $sp-4 $sp-4 0;
+    margin: $section-gap $sp-4 0;
     padding: $sp-4;
     overflow: hidden;
     border-radius: $radius-lg;
@@ -148,7 +148,7 @@ async function submit(): Promise<void> {
   &__balance-spark { position: absolute; right: -12px; top: -20px; font-size: 70px; color: rgba($text-inverse, .08); line-height: 1; }
 
   // —— 热门 ——
-  &__hot { margin: $sp-5 $sp-4 0; }
+  &__hot { margin: $section-gap $sp-4 0; }
   &__section-head { @include flex-between; margin-bottom: $sp-3; h2 { @include title-font; @include flex-center; justify-content: flex-start; gap: $sp-2; font-size: 16px; color: $text-primary; } }
   &__section-bar { width: 3px; height: 15px; border-radius: $radius-pill; background: $grad-brand; }
   &__hot-hint { font-family: $font-number; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: $brand-coral; }
@@ -200,7 +200,7 @@ async function submit(): Promise<void> {
     border-radius: $radius-2xl $radius-2xl 0 0;
     background: $card-white;
     box-shadow: 0 -8px 40px rgba($ink-900, .18);
-    animation: sheet-up $dur-slow $ease-out both;
+    animation: sheet-up-centered $dur-slow $ease-out both;
     header { @include flex-between; margin-bottom: $sp-3; h3 { @include title-font; font-size: 19px; color: $text-primary; } button { @include flex-center; @include pressable; width: 28px; height: 28px; border-radius: 50%; background: $ink-50; color: $text-secondary; font-size: 20px; } }
     label { display: grid; gap: 5px; margin-bottom: $sp-3; font-size: 11px; color: $text-secondary; input, textarea { padding: 10px 12px; border: 1px solid $border-color; border-radius: $radius-md; font-size: 12px; background: $ink-50; transition: border-color $dur-fast $ease-out; &:focus { border-color: $brand-purple; } } }
   }
@@ -212,9 +212,9 @@ async function submit(): Promise<void> {
 // —— 平板适配（≥720px）：双栏商品列表 + 放大卡片 + 居中对话框 ——
 @include tablet-up {
   .mini-shop {
-    &__balance { margin: $sp-6 $sp-6 0; padding: $sp-6; }
+    &__balance { margin: $section-gap-lg $sp-6 0; padding: $sp-6; }
     &__balance-main strong { font-size: 36px; }
-    &__hot { margin: $sp-6 $sp-6 0; }
+    &__hot { margin: $section-gap-lg $sp-6 0; }
     &__section-head h2 { font-size: 20px; }
     &__hot-row { gap: $sp-4; }
     &__hot-card { padding: $sp-6 4px; gap: $sp-2; strong { font-size: 14px; } small { font-size: 12px; } }

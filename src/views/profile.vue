@@ -52,9 +52,24 @@ const features: Feature[] = [
   { label: '全员战报', path: '/abyss', icon: 'abyss', tone: 'blue', require: 'abyss' },
   { label: '积分管理', path: '/points-admin', icon: 'pointsAdmin', tone: 'purple', require: 'points' },
   { label: '家族动态', path: '/moments', icon: 'moments', tone: 'yellow', require: 'my-moments' },
-  { label: '成员分布', path: '/map', icon: 'map', tone: 'blue', require: 'my-overview' },
+  { label: '成员分布', path: '/map', icon: 'map', tone: 'blue', require: ['my-overview', 'members'] },
 ]
 const visibleFeatures = computed(() => features.filter((item) => allowed(item.require)))
+// 常用功能：一屏 4 个，区内横向滚动，滑一屏显示剩余入口
+const FEATURE_PER_PAGE = 4
+const featureChunks = computed(() => {
+  const chunks: Feature[][] = []
+  for (let i = 0; i < visibleFeatures.value.length; i += FEATURE_PER_PAGE) {
+    chunks.push(visibleFeatures.value.slice(i, i + FEATURE_PER_PAGE))
+  }
+  return chunks
+})
+const featurePage = ref(1)
+function onFeaturesScroll(e: Event): void {
+  const el = e.target as HTMLElement
+  if (!el.clientWidth) return
+  featurePage.value = Math.min(featureChunks.value.length, Math.round(el.scrollLeft / el.clientWidth) + 1)
+}
 
 const form = reactive({ province: '', city: '', district: '' })
 const provinces = computed(() => demo.regionTree.map((item) => item.name))
@@ -147,6 +162,8 @@ function orDash(value: string | number | null | undefined): string {
 
 <template>
   <main class="mini-profile">
+    <!-- 固定区：页头 + 资料卡，滚动时保持不动 -->
+    <div class="mini-profile__fixed">
     <MiniHeader title="我的" subtitle="家族成员资料与积分" />
 
     <!-- 资料卡 -->
@@ -173,7 +190,10 @@ function orDash(value: string | number | null | undefined): string {
         <span class="mini-profile__uid number-font">UID {{ session.account || '—' }}</span>
       </div>
     </section>
+    </div>
 
+    <!-- 滚动区：头像设置 / 统计 / 常用功能 / 地区补录 -->
+    <div class="mini-profile__scroll">
     <!-- 头像设置 -->
     <section class="mini-profile__avatar-editor animate-rise-2">
       <div class="mini-profile__avatar-head">
@@ -201,19 +221,25 @@ function orDash(value: string | number | null | undefined): string {
     <section class="mini-profile__stats animate-rise-3">
       <div><span>可用积分</span><strong class="number-font">{{ me?.points ?? 0 }}</strong></div>
       <div><span>冻结积分</span><strong class="number-font">{{ me?.frozen ?? 0 }}</strong></div>
-      <div><span>战报名次</span><strong class="number-font">{{ myRank }}</strong></div>
+      <div><span>本周排名</span><strong class="number-font">{{ myRank }}</strong></div>
     </section>
 
     <!-- 常用功能 -->
     <section class="mini-profile__features animate-rise-4">
       <h2><span class="mini-profile__bar" aria-hidden="true" />常用功能</h2>
-      <div class="mini-profile__feature-grid">
-        <router-link v-for="feature in visibleFeatures" :key="feature.label" :to="feature.path" class="mini-profile__feature" :class="`tone-${feature.tone}`">
-          <span class="mini-profile__feature-glyph">
-            <EntryIcon :name="feature.icon" :size="26" />
-          </span>
-          <span>{{ feature.label }}</span>
-        </router-link>
+      <div class="mini-profile__feature-grid" @scroll="onFeaturesScroll">
+        <div v-for="(chunk, ci) in featureChunks" :key="ci" class="mini-profile__feature-chunk">
+          <router-link v-for="feature in chunk" :key="feature.label" :to="feature.path" class="mini-profile__feature" :class="`tone-${feature.tone}`">
+            <span class="mini-profile__feature-glyph">
+              <EntryIcon :name="feature.icon" :size="26" />
+            </span>
+            <span>{{ feature.label }}</span>
+          </router-link>
+        </div>
+      </div>
+      <!-- 分页点：随横向滚动高亮当前屏 -->
+      <div v-if="featureChunks.length > 1" class="mini-profile__feature-dots" aria-hidden="true">
+        <span v-for="n in featureChunks.length" :key="n" :class="{ 'is-active': featurePage === n }" />
       </div>
     </section>
 
@@ -230,19 +256,46 @@ function orDash(value: string | number | null | undefined): string {
       <p class="mini-profile__region-current">当前：<span>{{ [me?.province, me?.city, me?.district].filter(Boolean).join(' / ') || orDash(null) }}</span></p>
     </section>
     <button type="button" class="mini-profile__logout" @click="doLogout">退出登录</button>
+    </div>
   </main>
 </template>
 
 <style scoped lang="scss">
 .mini-profile {
-  padding-bottom: $sp-6;
+  // 整页锁高为视口可见区（扣除底部 TabBar + 安全区），禁止 window 滚动；
+  // 固定区（页头 + 资料卡）不滚动，仅下方 &__scroll 独立滚动。
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 64px - #{$safe-bottom});
+  height: calc(100dvh - 64px - #{$safe-bottom});
+  overflow: hidden;
+  @include tablet-up {
+    height: calc(100vh - 80px - #{$safe-bottom});
+    height: calc(100dvh - 80px - #{$safe-bottom});
+  }
+  @media (min-width: $bp-tablet) and (max-height: 500px) {
+    height: calc(100vh - 64px - #{$safe-bottom});
+    height: calc(100dvh - 64px - #{$safe-bottom});
+  }
+
+  // 固定区：页头 + 资料卡，不收缩不滚动
+  &__fixed { flex: 0 0 auto; }
+  // 滚动区：其余内容，吃掉剩余高度并内部滚动
+  &__scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: $sp-6;
+  }
 
   // —— 资料卡 ——
   &__user {
     @include card-elevated;
     position: relative;
     overflow: hidden;
-    margin: $sp-4 $sp-4 0;
+    margin: $section-gap $sp-4 0;
     padding: $sp-5 $sp-4;
   }
   &__user-glow {
@@ -260,7 +313,7 @@ function orDash(value: string | number | null | undefined): string {
 
   // —— 头像设置 ——
   &__avatar-editor {
-    margin: $sp-3 $sp-4 0;
+    margin: $section-gap $sp-4 0;
     padding: $sp-4;
     border-radius: $radius-lg;
     background: $card-white;
@@ -276,7 +329,7 @@ function orDash(value: string | number | null | undefined): string {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: $sp-2;
-    padding: $sp-4 $sp-4 0;
+    padding: $section-gap $sp-4 0;
     div {
       @include flex-center;
       flex-direction: column;
@@ -292,7 +345,7 @@ function orDash(value: string | number | null | undefined): string {
 
   // —— 功能 / 地区 ——
   &__features, &__region {
-    margin: $sp-4 $sp-4 0;
+    margin: $section-gap $sp-4 0;
     padding: $sp-4;
     border-radius: $radius-lg;
     background: $card-white;
@@ -301,7 +354,29 @@ function orDash(value: string | number | null | undefined): string {
   }
   &__bar { width: 3px; height: 15px; border-radius: $radius-pill; background: $grad-brand; }
 
-  &__feature-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: $sp-2; }
+  // 常用功能：一屏 4 个，区内横向滚动整屏吸附
+  &__feature-grid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+  &__feature-chunk {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: $sp-2;
+    flex: 0 0 100%;
+    width: 100%;
+    scroll-snap-align: start;
+  }
+  &__feature-dots {
+    @include flex-center;
+    gap: 5px;
+    margin-top: $sp-3;
+    span { width: 5px; height: 5px; border-radius: $radius-pill; background: $ink-200; transition: width $dur-base $ease-out, background $dur-base $ease-out;
+      &.is-active { width: 14px; background: $brand-purple; }
+    }
+  }
   &__feature {
     @include flex-center;
     @include pressable;
@@ -329,27 +404,27 @@ function orDash(value: string | number | null | undefined): string {
   &__region-current { margin-top: $sp-3; font-size: 11px; color: $text-secondary; span { color: $brand-purple; font-weight: 500; } }
 
   &__foot { margin: $sp-4 $sp-4 0; font-size: 12px; color: $text-muted; text-align: center; }
-  &__logout { display: block; width: calc(100% - #{$sp-8}); margin: $sp-5 $sp-4 0; padding: 11px; border-radius: $radius-md; background: $card-white; color: $color-danger; font-size: 12px; box-shadow: $shadow-sm; }
+  &__logout { display: block; width: calc(100% - #{$sp-8}); margin: $section-gap $sp-4 0; padding: 11px; border-radius: $radius-md; background: $card-white; color: $color-danger; font-size: 12px; box-shadow: $shadow-sm; }
 }
 
 // —— 平板适配（≥720px）：资料区双栏 + 放大触控 ——
 @include tablet-up {
   .mini-profile {
-    &__user { margin: $sp-6 $sp-6 0; padding: $sp-6; }
+    &__user { margin: $section-gap-lg $sp-6 0; padding: $sp-6; }
     &__user-info strong { font-size: 20px; } &__user-info p { font-size: 13px; }
     &__uid { font-size: 12px; }
-    &__avatar-editor { margin: $sp-4 $sp-6 0; padding: $sp-5; }
+    &__avatar-editor { margin: $section-gap-lg $sp-6 0; padding: $sp-5; }
     &__avatar-head strong { font-size: 16px; }
     &__avatar-hint { font-size: 12px; }
-    &__stats { gap: $sp-4; padding: $sp-5 $sp-6 0; div { padding: $sp-5 0; span { font-size: 12px; } strong { font-size: 26px; } } }
-    &__features, &__region { margin: $sp-5 $sp-6 0; padding: $sp-5; h2 { font-size: 20px; } }
-    &__feature-grid { gap: $sp-4; }
+    &__stats { gap: $sp-4; padding: $section-gap-lg $sp-6 0; div { padding: $sp-5 0; span { font-size: 12px; } strong { font-size: 26px; } } }
+    &__features, &__region { margin: $section-gap-lg $sp-6 0; padding: $sp-5; h2 { font-size: 20px; } }
+    &__feature-chunk { gap: $sp-4; }
     &__feature { padding: $sp-4 0; font-size: 12px; }
     &__feature-glyph { width: 60px; height: 60px; }
     &__region-note { font-size: 12px; }
     &__region-form label { font-size: 12px; select { padding: 11px 10px; font-size: 13px; } }
     &__foot { font-size: 11px; }
-    &__logout { width: calc(100% - #{$sp-12}); margin: $sp-6 $sp-6 0; font-size: 14px; }
+    &__logout { width: calc(100% - #{$sp-12}); margin: $section-gap-lg $sp-6 0; font-size: 14px; }
   }
 }
 </style>

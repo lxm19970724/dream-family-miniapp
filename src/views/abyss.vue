@@ -186,10 +186,10 @@ function setFilter(value: typeof filter.value): void { filter.value = value; pag
   > * { flex-shrink: 0; }
   &__scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: $sp-6; }
   &__switch {
-    display: flex; gap: $sp-2; padding: $sp-4 $sp-4 0;
+    display: flex; gap: $sp-2; padding: $section-gap $sp-4 0;
     a { flex: 1; padding: 8px 0; border-radius: $radius-pill; background: $card-white; color: $text-secondary; font-size: 12px; text-align: center; box-shadow: $shadow-xs; @include pressable;
       &.is-active { background: $grad-brand; color: $text-inverse; font-weight: 600; box-shadow: $shadow-glow-purple; } }
-    @include tablet-up { padding: $sp-6 $sp-6 0; a { padding: 11px 0; font-size: 13px; } }
+    @include tablet-up { padding: $section-gap-lg $sp-6 0; a { padding: 11px 0; font-size: 13px; } }
   }
 
   &__state { padding: $sp-10 $sp-4; text-align: center; color: $text-muted; font-size: 12px; &.is-error { color: $color-danger; } }
@@ -199,8 +199,7 @@ function setFilter(value: typeof filter.value): void { filter.value = value; pag
     display: flex;
     gap: $sp-2;
     overflow-x: auto;
-    padding: $sp-4 $sp-4 0;
-    @include scroll-hidden;
+    padding: $section-gap $sp-4 0;
     button {
       flex-shrink: 0;
       padding: 7px 16px;
@@ -218,7 +217,7 @@ function setFilter(value: typeof filter.value): void { filter.value = value; pag
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: $sp-2;
-    padding: $sp-4 $sp-4 0;
+    padding: $section-gap $sp-4 0;
     > div {
       @include flex-center;
       flex-direction: column;
@@ -232,7 +231,7 @@ function setFilter(value: typeof filter.value): void { filter.value = value; pag
     }
   }
 
-  &__list { margin: $sp-4 $sp-4 0; padding: $sp-4; border-radius: $radius-lg; background: $card-white; box-shadow: $shadow-sm; }
+  &__list { margin: $section-gap $sp-4 0; padding: $sp-4; border-radius: $radius-lg; background: $card-white; box-shadow: $shadow-sm; }
   &__list-head { margin-bottom: $sp-3; h2 { @include title-font; @include flex-center; justify-content: flex-start; gap: $sp-2; font-size: 15px; color: $text-primary; small { font-size: 11px; font-weight: 400; color: $text-muted; } } }
   &__bar { width: 3px; height: 14px; border-radius: $radius-pill; background: $grad-brand; }
   &__filters { display: flex; gap: $sp-2; margin: $sp-3 0; button { padding: 5px 13px; border-radius: $radius-pill; background: $ink-50; color: $text-secondary; font-size: 11px; &.is-active { background: $grad-brand; color: $text-inverse; font-weight: 600; } } }
@@ -259,9 +258,9 @@ function setFilter(value: typeof filter.value): void { filter.value = value; pag
 
 @include tablet-up {
   .mini-abyss {
-    &__periods { padding: $sp-6 $sp-6 0; button { padding: 9px 20px; font-size: 13px; } }
-    &__stats { grid-template-columns: repeat(4, 1fr); gap: $sp-4; padding: $sp-5 $sp-6 0; > div { padding: $sp-4 0; span { font-size: 12px; } strong { font-size: 24px; } } }
-    &__list { margin: $sp-5 $sp-6 0; padding: $sp-5; h2 { font-size: 18px; } }
+    &__periods { padding: $section-gap-lg $sp-6 0; button { padding: 9px 20px; font-size: 13px; } }
+    &__stats { grid-template-columns: repeat(4, 1fr); gap: $sp-4; padding: $section-gap-lg $sp-6 0; > div { padding: $sp-4 0; span { font-size: 12px; } strong { font-size: 24px; } } }
+    &__list { margin: $section-gap-lg $sp-6 0; padding: $sp-5; h2 { font-size: 18px; } }
     &__filters button { padding: 7px 18px; font-size: 12px; }
     &__list-head input { font-size: 13px; padding: 11px 14px; }
     &__tr { font-size: 12px; padding: $sp-4 $sp-2; }

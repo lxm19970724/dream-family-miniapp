@@ -66,7 +66,6 @@ const tabs = ['全部', 'pending', 'approved', 'fulfilled', 'rejected']
     gap: $sp-2;
     overflow-x: auto;
     padding: $sp-5 $sp-4 $sp-2;
-    @include scroll-hidden;
     button {
       white-space: nowrap;
       padding: 7px 15px;

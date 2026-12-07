@@ -7,6 +7,8 @@ import { getToken, clearToken } from './token'
 export const API_EVENT = {
   UNAUTHORIZED: 'family:unauthorized',
   FORBIDDEN: 'family:forbidden',
+  /** 后端地区强制守卫（4282）：账号未录满省/市/县，业务接口被拦 */
+  REGION_REQUIRED: 'family:region-required',
 } as const
 
 export class ApiError extends Error {
@@ -82,6 +84,9 @@ export async function request<T = unknown>(url: string, options: {
     if (code === 401 || response.status === 401) {
       clearToken()
       window.dispatchEvent(new CustomEvent(API_EVENT.UNAUTHORIZED))
+    } else if (code === 4282) {
+      // 地区强制录入：优先识别业务码，避免被通用 403 分支掩盖真正原因
+      window.dispatchEvent(new CustomEvent(API_EVENT.REGION_REQUIRED, { detail: message }))
     } else if (code === 403 || response.status === 403) {
       window.dispatchEvent(new CustomEvent(API_EVENT.FORBIDDEN, { detail: message }))
     }

@@ -8,15 +8,20 @@ const props = defineProps<Props>()
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 
 const kind = ref<'全部' | '公告' | '通知'>('全部')
-const active = ref<Announcement | null>(null)
+/** 当前展开的公告 id（手风琴）：详情就地展开在条目下方，点击有即时反馈 */
+const activeId = ref<string | null>(null)
 
 const visible = computed(() => props.announcements.filter((item) => (
   (kind.value === '全部' || item.kind === kind.value) && item.status === 'published'
 )))
 
 watch(() => props.open, (open) => {
-  if (!open) active.value = null
+  if (!open) activeId.value = null
 })
+
+function toggle(id: string): void {
+  activeId.value = activeId.value === id ? null : id
+}
 
 function close(): void {
   emit('update:open', false)
@@ -42,20 +47,27 @@ function close(): void {
         >{{ item }}</button>
       </div>
       <ul class="sheet__list">
-        <li v-for="item in visible" :key="item.id" @click="active = item">
-          <span v-if="item.pinned" class="sheet__pin">置顶</span>
-          <div class="sheet__row-main">
-            <strong>{{ item.title }}</strong>
-            <span class="sheet__chevron">›</span>
+        <li v-for="item in visible" :key="item.id" :class="{ 'is-open': activeId === item.id }">
+          <button
+            type="button"
+            class="sheet__row-btn"
+            :aria-expanded="activeId === item.id"
+            @click="toggle(item.id)"
+          >
+            <span class="sheet__row-main">
+              <span class="sheet__row-title">
+                <span v-if="item.pinned" class="sheet__pin">置顶</span>
+                <strong>{{ item.title }}</strong>
+              </span>
+              <span class="sheet__chevron" aria-hidden="true">›</span>
+            </span>
+            <span class="sheet__date">{{ item.publishedAt }}</span>
+          </button>
+          <div v-if="activeId === item.id" class="sheet__detail">
+            <p>{{ item.content }}</p>
           </div>
-          <p>{{ item.publishedAt }}</p>
         </li>
       </ul>
-      <div v-if="active" class="sheet__detail">
-        <h3>{{ active.title }}</h3>
-        <p>{{ active.content }}</p>
-        <button type="button" @click="active = null">收起详情</button>
-      </div>
     </section>
   </div>
 </template>
@@ -81,19 +93,22 @@ function close(): void {
     transform: translateX(-50%);
     width: 100%;
     max-width: $mini-width;
-    max-height: 76vh;
-    overflow-y: auto;
+    // 固定高度 + 内部列表滚动：展开/收起详情时面板不再忽高忽低
+    height: 76dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     padding: $sp-3 $sp-5 calc($sp-6 + #{$safe-bottom});
     background: $card-white;
     border-radius: $radius-2xl $radius-2xl 0 0;
     box-shadow: 0 -8px 40px rgba($ink-900, .18);
-    animation: sheet-up $dur-slow $ease-out both;
-    @include scroll-thin;
+    animation: sheet-up-centered $dur-slow $ease-out both;
     @include tablet-dialog(680px);
-    @include tablet-up { padding: $sp-6; }
+    @include tablet-up { height: min(80dvh, 720px); padding: $sp-6; }
   }
 
   &__handle {
+    flex-shrink: 0;
     width: 36px;
     height: 4px;
     margin: 0 auto $sp-3;
@@ -104,6 +119,7 @@ function close(): void {
 
   &__header {
     @include flex-between;
+    flex-shrink: 0;
     margin-bottom: $sp-4;
     h2 { @include title-font; font-size: 20px; color: $text-primary; }
     button {
@@ -120,6 +136,7 @@ function close(): void {
 
   &__tabs {
     display: flex;
+    flex-shrink: 0;
     gap: $sp-2;
     margin-bottom: $sp-2;
     button {
@@ -134,20 +151,35 @@ function close(): void {
   }
 
   &__list {
-    li {
-      padding: $sp-3 0;
-      border-bottom: 1px solid $border-color;
-      cursor: pointer;
-      @include pressable(1);
-      &:active { background: rgba($brand-purple, .03); }
-    }
-    strong { font-size: 14px; color: $text-primary; font-weight: 500; }
-    p { font-size: 11px; color: $text-muted; margin-top: 3px; }
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    @include scroll-hidden; // 列表内部滚动，隐藏滚动条
+    li { border-bottom: 1px solid $border-color; }
   }
 
-  &__row-main { @include flex-between; }
+  &__row-btn {
+    @include pressable;
+    display: block;
+    width: 100%;
+    padding: $sp-3 0;
+    text-align: left;
+  }
+  &__row-main { @include flex-between; gap: $sp-2; }
+  &__row-title { @include flex-center; justify-content: flex-start; gap: $sp-2; min-width: 0; flex: 1; }
+  strong { font-size: 14px; color: $text-primary; font-weight: 500; }
+  &__date { display: block; font-size: 11px; color: $text-muted; margin-top: 3px; }
 
-  &__chevron { color: $text-muted; font-size: 18px; }
+  &__chevron {
+    flex-shrink: 0;
+    color: $text-muted;
+    font-size: 18px;
+    line-height: 1;
+    transition: transform $dur-base $ease-out;
+    li.is-open & { transform: rotate(90deg); color: $brand-purple; }
+  }
 
   &__pin {
     display: inline-block;
@@ -161,14 +193,8 @@ function close(): void {
   }
 
   &__detail {
-    margin-top: $sp-4;
-    padding: $sp-4;
-    border-radius: $radius-md;
-    background: linear-gradient(135deg, rgba($brand-purple, .05), rgba($color-info, .03));
-    border: 1px solid rgba($brand-purple, .08);
-    h3 { font-size: 15px; font-weight: 600; color: $text-primary; margin-bottom: $sp-2; }
-    p { font-size: 13px; color: $text-secondary; line-height: $lh-relaxed; }
-    button { margin-top: $sp-3; color: $brand-purple; font-size: 12px; font-weight: 500; }
+    padding: 0 0 $sp-3;
+    p { font-size: 13px; color: $text-secondary; line-height: $lh-relaxed; white-space: pre-wrap; }
   }
 }
 </style>

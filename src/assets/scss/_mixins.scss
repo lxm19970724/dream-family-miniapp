@@ -1,5 +1,6 @@
 // 通用 SCSS mixin（规范源 · 三端同步）
 // v2：新增品牌卡片、氛围背景、可点击反馈、标题字体、滚动隐藏等质感 mixin。
+@use './_tokens.scss' as *;
 
 @mixin flex-center {
   display: flex;

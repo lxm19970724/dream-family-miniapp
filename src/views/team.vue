@@ -291,7 +291,6 @@ async function confirmCaptain(): Promise<void> {
           </div>
           <div class="mini-team__hero-stats">
             <div><strong class="number-font">{{ team.count }}</strong><span>队员</span></div>
-            <div><strong>{{ team.captain ? '已就位' : '待定' }}</strong><span>队长</span></div>
           </div>
         </section>
 
@@ -435,14 +434,14 @@ async function confirmCaptain(): Promise<void> {
   &__scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: $sp-6; }
   &__state { padding: $sp-10 $sp-4; text-align: center; color: $text-muted; font-size: 12px; }
 
-  &__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: $sp-2; margin: $sp-4 $sp-4 0;
+  &__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: $sp-2; margin: $section-gap $sp-4 0;
     > div { @include flex-center; flex-direction: column; gap: 4px; padding: $sp-3 0; border-radius: $radius-md; background: $card-white; box-shadow: $shadow-sm;
       span { font-size: 11px; color: $text-muted; } strong { font-size: 18px; color: $color-primary; } }
-    @include tablet-up { margin: $sp-6 $sp-6 0; strong { font-size: 22px; } }
+    @include tablet-up { margin: $section-gap-lg $sp-6 0; strong { font-size: 22px; } }
   }
   &__add { display: block; width: calc(100% - #{$sp-8}); margin: $sp-3 $sp-4 0; padding: 10px; border-radius: $radius-md; border: 1px dashed $brand-purple; background: rgba($brand-purple, .04); color: $brand-purple; font-size: 12px; font-weight: 600; @include pressable; }
   &__card { margin: $sp-3 $sp-4 0; border-radius: $radius-lg; background: $card-white; box-shadow: $shadow-sm; overflow: hidden;
-    @include tablet-up { margin: $sp-4 $sp-6 0; }
+    @include tablet-up { margin: $section-gap-lg $sp-6 0; }
   }
   &__card-head { @include flex-center; justify-content: flex-start; gap: $sp-3; width: 100%; padding: $sp-4; text-align: left; @include pressable(1); }
   &__seal { @include flex-center; flex-shrink: 0; width: 44px; height: 44px; border-radius: $radius-md; background: $grad-brand; color: $text-inverse; @include title-font; font-size: 20px; }
@@ -466,19 +465,19 @@ async function confirmCaptain(): Promise<void> {
     }
   }
 
-  &__hero { @include brand-hero; position: relative; margin: $sp-4 $sp-4 0; padding: $sp-5 $sp-4; border-radius: $radius-xl; box-shadow: 0 12px 32px rgba($brand-purple-700, .28); overflow: hidden; }
+  &__hero { @include brand-hero; position: relative; margin: $section-gap $sp-4 0; padding: $sp-5 $sp-4; border-radius: $radius-xl; box-shadow: 0 12px 32px rgba($brand-purple-700, .28); overflow: hidden; }
   &__hero-glow { position: absolute; width: 180px; height: 180px; top: -80px; right: -50px; border-radius: 50%; background: radial-gradient(circle, rgba($brand-purple-300, .5), transparent 68%); filter: blur(6px); animation: drift 10s $ease-in-out infinite; }
   &__hero-main { position: relative; z-index: 1; @include flex-center; justify-content: flex-start; gap: $sp-3; }
   &__hero-info { min-width: 0; h2 { @include title-font; font-size: 20px; color: $text-inverse; } p { margin-top: 4px; font-size: 11px; color: rgba($text-inverse, .72); @include ellipsis; } }
-  &__hero-stats { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: $sp-2; margin-top: $sp-4; > div { @include flex-center; gap: $sp-2; padding: $sp-2; border-radius: $radius-md; background: rgba($text-inverse, .1); strong { font-size: 16px; color: $text-inverse; } span { font-size: 12px; color: rgba($text-inverse, .75); } } }
+  &__hero-stats { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr; gap: $sp-2; margin-top: $sp-4; > div { @include flex-center; gap: $sp-2; padding: $sp-2; border-radius: $radius-md; background: rgba($text-inverse, .1); strong { font-size: 16px; color: $text-inverse; } span { font-size: 12px; color: rgba($text-inverse, .75); } } }
 
-  &__captain { margin: $sp-4 $sp-4 0; padding: $sp-4; border-radius: $radius-lg; background: $card-white; box-shadow: $shadow-sm; &.is-empty p { margin-top: $sp-2; font-size: 12px; color: $text-muted; } }
+  &__captain { margin: $section-gap $sp-4 0; padding: $sp-4; border-radius: $radius-lg; background: $card-white; box-shadow: $shadow-sm; &.is-empty p { margin-top: $sp-2; font-size: 12px; color: $text-muted; } }
   &__label { display: inline-block; padding: 3px 10px; border-radius: $radius-pill; background: rgba($brand-yellow, .2); color: $brand-yellow-700; font-size: 12px; font-weight: 600; }
   &__captain-body { @include flex-center; justify-content: flex-start; gap: $sp-3; margin-top: $sp-3; }
   &__captain-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; strong { font-size: 13px; color: $text-primary; } span { font-size: 12px; color: $text-muted; } }
   &__captain-badge { margin-left: auto; flex-shrink: 0; padding: 4px 8px; border-radius: $radius-sm; background: $ink-50; color: $text-muted; font-size: 11px; }
 
-  &__members { margin: $sp-4 $sp-4 0; padding: $sp-4; border-radius: $radius-lg; background: $card-white; box-shadow: $shadow-sm; }
+  &__members { margin: $section-gap $sp-4 0; padding: $sp-4; border-radius: $radius-lg; background: $card-white; box-shadow: $shadow-sm; }
   &__members-head { @include flex-between; margin-bottom: $sp-3; h2 { @include title-font; @include flex-center; justify-content: flex-start; gap: $sp-2; font-size: 15px; em { font-style: normal; font-size: 11px; color: $text-muted; font-weight: 400; } } }
   &__bar { width: 3px; height: 14px; border-radius: $radius-pill; background: $grad-brand; }
   &__legend { @include flex-center; gap: $sp-3; span { @include flex-center; gap: 4px; font-size: 11px; color: $text-muted; i { width: 8px; height: 8px; border-radius: 50%; &.is-me { background: $color-success; } &.is-captain { background: $brand-yellow; } } } }
@@ -488,7 +487,7 @@ async function confirmCaptain(): Promise<void> {
   &__member-chal { font-size: 11px; color: $brand-purple; }
   &__member-tag { position: absolute; top: 4px; right: 4px; padding: 1px 5px; border-radius: $radius-pill; font-style: normal; font-size: 11px; font-weight: 600; &.is-me { background: $color-success; color: #fff; } &.is-captain { background: $brand-yellow-600; color: #fff; } }
   &__member-set { padding: 2px 6px; border-radius: $radius-pill; background: rgba($brand-purple, .1); color: $brand-purple; font-size: 10px; @include pressable; }
-  &__hint { margin: $sp-4 $sp-4 0; font-size: 12px; color: $text-muted; text-align: center; line-height: 1.6; }
+  &__hint { margin: $section-gap $sp-4 0; font-size: 12px; color: $text-muted; text-align: center; line-height: 1.6; }
 
   // —— 弹窗 ——
   &__overlay { position: fixed; inset: 0; z-index: 100; @include flex-center; padding: $sp-4; background: rgba($ink-800, .5); }
@@ -525,24 +524,24 @@ async function confirmCaptain(): Promise<void> {
 // —— 平板适配（≥720px）：卡片/队员区双栏 + 网格放大 ——
 @include tablet-up {
   .mini-team {
-    &__add { margin: $sp-4 $sp-6 0; padding: 12px; font-size: 13px; }
+    &__add { margin: $section-gap-lg $sp-6 0; padding: 12px; font-size: 13px; }
     &__card-head { padding: $sp-5; }
     &__seal { width: 52px; height: 52px; font-size: 22px; }
     &__card-info strong { font-size: 15px; } &__card-info small { font-size: 12px; }
     &__card-body { padding: 0 $sp-5 $sp-5; }
-    &__hero { margin: $sp-6 $sp-6 0; padding: $sp-6; }
+    &__hero { margin: $section-gap-lg $sp-6 0; padding: $sp-6; }
     &__hero-info h2 { font-size: 26px; } &__hero-info p { font-size: 13px; }
     &__seal { width: 64px; height: 64px; font-size: 30px; }
     &__hero-stats { gap: $sp-4; margin-top: $sp-5; > div { padding: $sp-3; strong { font-size: 20px; } span { font-size: 12px; } } }
-    &__captain { margin: $sp-5 $sp-6 0; padding: $sp-5; }
+    &__captain { margin: $section-gap-lg $sp-6 0; padding: $sp-5; }
     &__captain-info strong { font-size: 15px; } &__captain-info span { font-size: 11px; }
-    &__members { margin: $sp-5 $sp-6 0; padding: $sp-5; }
+    &__members { margin: $section-gap-lg $sp-6 0; padding: $sp-5; }
     &__members-head h2 { font-size: 18px; }
     &__legend span { font-size: 11px; }
     &__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: $sp-4; }
     &__member { padding: $sp-4 $sp-2; gap: $sp-2; strong { font-size: 13px; } > span.number-font { font-size: 11px; } }
     &__member-chal { font-size: 11px; }
-    &__hint { font-size: 11px; margin: $sp-5 $sp-6 0; }
+    &__hint { font-size: 11px; margin: $section-gap-lg $sp-6 0; }
   }
 }
 </style>

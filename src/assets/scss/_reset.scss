@@ -1,4 +1,6 @@
 // 全局样式重置
+@use './_tokens.scss' as *;
+
 *,
 *::before,
 *::after {
@@ -87,18 +89,12 @@ h6 {
   -webkit-user-select: none;
 }
 
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba($nav-dark, .18);
-  border-radius: $radius-pill;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
+// 全局统一隐藏滚动条但保留滚动能力（移动端小程序标准观感）。
+// 深色细条在浅色卡片旁突兀，且各页面无需再单独打补丁。
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar { display: none; }
 }
 
 #app {

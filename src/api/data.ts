@@ -2,7 +2,13 @@
  * 业务数据加载：按角色从后端拉取本端页面所需数据，适配后写入 reactive state。
  * 角色无权访问的接口从源头不发起请求，避免 403 噪音。
  */
-import { request } from './http'
+import { request, API_EVENT } from './http'
+
+// 地区强制守卫命中标记：由 http 派发的 4282 事件置位，本次 loadAllData 读取后清零
+let regionBlockedFlag = false
+if (typeof window !== 'undefined') {
+  window.addEventListener(API_EVENT.REGION_REQUIRED, () => { regionBlockedFlag = true })
+}
 import {
   adaptAnnouncement, adaptAbyssReport, adaptMember, adaptMoment,
   adaptRedemption, adaptRewardItem, adaptTenant, emptyReport,
@@ -34,6 +40,7 @@ export async function loadAllData(state: DemoState, role: Role): Promise<{ ok: b
   const errors: string[] = []
   state.loading = true
   state.error = ''
+  regionBlockedFlag = false
 
   // 家族管理（leader/vice/elder）无 my-shop / my-overview 权限：
   // 商城商品、本人兑换不展示，从源头不请求（/me/redemptions 会 403）。
@@ -88,6 +95,11 @@ export async function loadAllData(state: DemoState, role: Role): Promise<{ ok: b
 
   state.loading = false
   state.loaded = true
-  state.error = errors.length ? `部分数据加载失败：${errors.join('、')}` : ''
+  // 地区未录入导致业务接口被后端拦截时，给出准确原因，而非误导性的「数据加载失败」
+  const regionBlocked = regionBlockedFlag
+  regionBlockedFlag = false
+  state.error = regionBlocked
+    ? '请先录入所在地区，即可查看完整数据'
+    : errors.length ? `部分数据加载失败：${errors.join('、')}` : ''
   return { ok: errors.length === 0, errors }
 }

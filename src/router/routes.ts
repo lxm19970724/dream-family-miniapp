@@ -11,18 +11,19 @@ const routes: RouteRecordRaw[] = [
   { path: '/requests', name: 'Requests', component: () => import('@/views/requests.vue'), meta: { pageId: 'my-requests' } },
   { path: '/profile', name: 'Profile', component: () => import('@/views/profile.vue'), meta: { pageId: 'profile' } },
   { path: '/moments', name: 'Moments', component: () => import('@/views/moments.vue'), meta: { hideTab: true, pageId: 'moments' } },
-  { path: '/points', name: 'Points', component: () => import('@/views/points.vue'), meta: { hideTab: true, pageId: 'my-points' } },
+  { path: '/points', name: 'Points', component: () => import('@/views/points.vue'), meta: { pageId: 'my-points' } },
   { path: '/records', name: 'Records', component: () => import('@/views/records.vue'), meta: { pageId: ['my-records', 'records'] } },
   { path: '/abyss', name: 'Abyss', component: () => import('@/views/abyss.vue'), meta: { pageId: 'abyss' } },
   { path: '/points-admin', name: 'PointsAdmin', component: () => import('@/views/points-admin.vue'), meta: { pageId: 'points' } },
   { path: '/members', name: 'Members', component: () => import('@/views/members.vue'), meta: { pageId: 'members' } },
-  // 审批中心 / 公告动态：复用后端 points / content 权限，家族管理三角色可见。
+  // 审批中心 / 内容管理：复用后端 points / content 权限，家族管理三角色可见。
   { path: '/approvals', name: 'Approvals', component: () => import('@/views/approvals.vue'), meta: { hideTab: true, pageId: 'points' } },
   { path: '/content-admin', name: 'ContentAdmin', component: () => import('@/views/content-admin.vue'), meta: { hideTab: true, pageId: 'content' } },
   { path: '/notices', name: 'Notices', component: () => import('@/views/notices.vue'), meta: { hideTab: true, pageId: 'my-notices' } },
   // 队伍详情：成员走 my-team（仅本队），家族管理走 abyss（全家族队伍列表），与页面内角色分流一致
   { path: '/team', name: 'Team', component: () => import('@/views/team.vue'), meta: { hideTab: true, pageId: ['my-team', 'abyss'] } },
-  { path: '/map', name: 'Map', component: () => import('@/views/map.vue'), meta: { hideTab: true, pageId: 'my-overview' } },
+  // 成员分布：普通成员走 my-overview，家族管理（leader/vice/elder）走 members 权限
+  { path: '/map', name: 'Map', component: () => import('@/views/map.vue'), meta: { hideTab: true, pageId: ['my-overview', 'members'] } },
   { path: '/:pathMatch(.*)*', redirect: '/home' },
 ]
 

@@ -9,6 +9,12 @@ import type { Member, PointApplication } from '@/types'
 
 interface PageResult<T> { list: T[]; total: number }
 
+/** 后端自动流水可能把上传人或空值写成字符串 "none"，统一展示为「系统」 */
+function displayOperator(raw: Record<string, unknown>): string {
+  const value = String(raw.operatorName ?? raw.operator ?? '').trim()
+  return !value || /^(none|null|undefined)$/i.test(value) ? '系统' : value
+}
+
 /** 预设加分项/减分项（后端 /point-apply-items、/point-deduct-items 返回同构） */
 export interface AdjustRuleItem {
   id: string
@@ -50,7 +56,7 @@ export async function getAdminLedger(): Promise<AdminLedgerRow[]> {
     amount: Number(raw.amount ?? 0),
     type: String(raw.type ?? ''),
     reason: String(raw.reason ?? ''),
-    operator: String(raw.operatorName ?? raw.operator ?? '系统'),
+    operator: displayOperator(raw),
     appealStatus: raw.appealStatus ? String(raw.appealStatus) : undefined,
   }))
 }

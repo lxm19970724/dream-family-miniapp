@@ -251,8 +251,7 @@ function busy(kind: TabKey, id: string): boolean { return processingId.value ===
 
   &__total { padding: 5px 12px; border-radius: $radius-pill; background: rgba($brand-purple, .1); color: $brand-purple; font-size: 12px; font-weight: 600; }
   &__tabs {
-    display: flex; gap: $sp-2; overflow-x: auto; padding: $sp-4 $sp-4 0;
-    @include scroll-hidden;
+    display: flex; gap: $sp-2; overflow-x: auto; padding: $section-gap $sp-4 0;
     button {
       flex-shrink: 0; display: flex; align-items: center; gap: 4px;
       padding: 8px 14px; border-radius: $radius-pill; background: $card-white;
@@ -264,7 +263,7 @@ function busy(kind: TabKey, id: string): boolean { return processingId.value ===
   &__state { padding: $sp-10 $sp-4; text-align: center; color: $text-muted; font-size: 12px; }
   &__hint { margin: -$sp-1 0 $sp-3; padding: $sp-2 $sp-3; border-radius: $radius-sm; background: rgba($brand-gold, .1); color: $text-secondary; font-size: 11px; line-height: 1.5; }
   &__card {
-    margin: $sp-4 $sp-4 0; padding: $sp-4; border-radius: $radius-lg;
+    margin: $section-gap $sp-4 0; padding: $sp-4; border-radius: $radius-lg;
     background: $card-white; box-shadow: $shadow-sm;
     h2 { @include title-font; @include flex-center; justify-content: flex-start; gap: $sp-2; font-size: 15px; margin-bottom: $sp-3; small { font-size: 11px; font-weight: 400; color: $text-muted; } }
   }
@@ -306,8 +305,8 @@ function busy(kind: TabKey, id: string): boolean { return processingId.value ===
 
 @include tablet-up {
   .mini-approvals {
-    &__tabs { padding: $sp-6 $sp-6 0; button { padding: 10px 20px; font-size: 13px; } }
-    &__card { margin: $sp-5 $sp-6 0; padding: $sp-5; h2 { font-size: 18px; } }
+    &__tabs { padding: $section-gap-lg $sp-6 0; button { padding: 10px 20px; font-size: 13px; } }
+    &__card { margin: $section-gap-lg $sp-6 0; padding: $sp-5; h2 { font-size: 18px; } }
     &__item p { font-size: 13px; }
   }
   .mini-approvals__modal-panel { @include tablet-dialog(640px); padding: $sp-6; }

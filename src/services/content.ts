@@ -1,11 +1,22 @@
 /** 内容服务：公告发布/置顶、动态发布/点赞/评论/审核（全部走后端接口） */
-import { ref } from 'vue'
 import { request } from '@/api/http'
+import { adaptMoment } from '@/api/adapters'
+import type { Moment } from '@/types'
 import { refreshData } from './refresh'
 import { can, useSession } from '@/stores/session'
 import { notify } from '@/composables/toast'
 
 export interface ServiceResult { ok: boolean; message: string }
+
+/** 按页加载动态列表（懒加载用）；返回 null 表示本次请求失败 */
+export async function fetchMomentsPage(page: number, size: number): Promise<{ list: Moment[]; total: number } | null> {
+  try {
+    const raw = await request<{ list: Record<string, unknown>[]; total: number }>('/moments', { params: { page, size } })
+    return { list: (raw?.list ?? []).map(adaptMoment), total: Number(raw?.total ?? 0) }
+  } catch {
+    return null
+  }
+}
 
 async function run(action: () => Promise<unknown>, okMessage: string, failMessage: string): Promise<ServiceResult> {
   try {
@@ -33,49 +44,28 @@ export function togglePinned(id: string, pinned: boolean): Promise<ServiceResult
   )
 }
 
+/** 动态展示开关：approved=false 隐藏，approved=true 恢复展示（点赞走独立接口） */
 export function reviewMoment(id: string, approved: boolean): Promise<ServiceResult> {
   if (!can('content', useSession())) return Promise.resolve({ ok: false, message: '当前角色无权审核动态' })
   return run(
     () => request(`/moments/${encodeURIComponent(id)}/moderate`, { method: 'POST', data: { approved } }),
-    approved ? '动态已通过' : '动态已隐藏', '审核失败',
+    approved ? '动态已恢复展示' : '动态已隐藏', '操作失败',
   )
 }
 
 /**
- * 点赞判重：应用账号无数据库 DDL 权限，无法持久化点赞人名单，
- * 故用 localStorage 按「memberId + 动态ID」记录当前账号已赞动态，实现一人一次、再点取消。
+ * 点赞状态由后端权威判定：动态列表返回 likedByMe（当前成员是否已赞），
+ * 点赞明细表 t_moment_like 以唯一键防重复，跨设备一致。前端不再依赖 localStorage。
  */
-const LIKED_KEY = 'family_moment_liked'
-/** 点赞状态版本号：写操作后自增，驱动页面 computed 重算（localStorage 本身非响应式） */
-export const likedVersion = ref(0)
-function likedMap(): Record<string, boolean> {
-  try { return JSON.parse(localStorage.getItem(LIKED_KEY) || '{}') as Record<string, boolean> }
-  catch { return {} }
-}
-function likeKey(memberId: string, momentId: string): string { return `${memberId}:${momentId}` }
-/** 当前账号是否已赞某条动态 */
-export function isLiked(momentId: string, memberId: string | null): boolean {
-  if (!memberId) return false
-  return likedMap()[likeKey(memberId, momentId)] === true
-}
-
-/** 成员点赞/取消点赞动态（toggle）：前端判重传 liked 意图，后端只增减计数 */
-export async function likeMoment(id: string): Promise<ServiceResult & { liked?: boolean }> {
+/** 成员点赞/取消点赞动态：liked 意图由页面按后端返回的 likedByMe 取反后传入 */
+export async function likeMoment(id: string, liked: boolean): Promise<ServiceResult & { liked?: boolean }> {
   const session = useSession()
   if (!can('my-moments', session)) return { ok: false, message: '当前角色无权点赞' }
-  const memberId = session.memberId
-  if (!memberId) return { ok: false, message: '当前账号未绑定成员，无法点赞' }
-  const liked = !isLiked(id, memberId)
+  if (!session.memberId) return { ok: false, message: '当前账号未绑定成员，无法点赞' }
   try {
     const result = await request<{ likes: number; liked: boolean }>(
       `/me/moments/${encodeURIComponent(id)}/like`, { method: 'POST', params: { liked } },
     )
-    // 后端成功后才更新本地判重记录，避免失败时状态不一致
-    const map = likedMap()
-    if (liked) map[likeKey(memberId, id)] = true
-    else delete map[likeKey(memberId, id)]
-    localStorage.setItem(LIKED_KEY, JSON.stringify(map))
-    likedVersion.value++
     await refreshData()
     return { ok: true, liked: result?.liked ?? liked, message: liked ? '已点赞' : '已取消点赞' }
   } catch (e) {
