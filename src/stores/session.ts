@@ -8,6 +8,7 @@ import type { AppSession, BackendRole, PageId, Role } from '@/types'
 import { login as apiLogin, fetchMe, logout as apiLogout, type LoginResult, type MeResult } from '@/api/auth'
 import { hasToken, isTokenExpired, clearToken } from '@/api/token'
 import { loadAllData } from '@/api/data'
+import { openRegionGuide, resetRegionGuide } from '@/composables/regionGuide'
 import { useDemo, resetDemo } from './demo'
 
 /** 移动端允许登录的家族角色（白名单） */
@@ -52,7 +53,7 @@ export function can(pageId: PageId, session: AppSession = useSession()): boolean
 function emptySession(): AppSession {
   return {
     authed: false, role: 'member', tenantId: '', account: '',
-    name: '', memberId: null, familyName: '', identity: '', avatar: '', restoring: false,
+    name: '', memberId: null, familyName: '', identity: '', avatar: '', regionRequired: false, restoring: false,
   }
 }
 
@@ -81,6 +82,12 @@ function applyUser(user: LoginResult | MeResult): void {
   session.familyName = (user as LoginResult).familyName ?? ''
   session.identity = (user as LoginResult).identity ?? ''
   session.avatar = user.avatar ?? ''
+  session.regionRequired = user.regionRequired === true
+}
+
+/** 地区补录成功后清除引导标记，避免下次登录/恢复再弹 */
+export function clearRegionRequired(): void {
+  session.regionRequired = false
 }
 
 /** 登录：后端校验账号密码 → 校验角色白名单 → 设置会话 → 加载业务数据 */
@@ -99,6 +106,8 @@ export async function login(account: string, password: string): Promise<void> {
   } finally {
     session.restoring = false
   }
+  // 数据就绪后再弹地区补录引导，避免遮挡加载态
+  openRegionGuide(session.regionRequired)
 }
 
 /** 刷新页面后用 JWT 恢复会话；非家族角色或请求失败则回到未登录态 */
@@ -112,6 +121,7 @@ export async function restoreSession(): Promise<boolean> {
     const me = await fetchMe()
     applyUser(me)
     await loadAllData(useDemo(), session.role)
+    openRegionGuide(session.regionRequired)
     return true
   } catch {
     clearToken()
@@ -127,6 +137,7 @@ export async function logout(): Promise<void> {
   clearToken()
   Object.assign(session, emptySession())
   resetDemo()
+  resetRegionGuide()
 }
 
 /** 移动端仅提供家族内部空间 */

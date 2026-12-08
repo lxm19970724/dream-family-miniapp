@@ -7,7 +7,7 @@ import StatusTag from '@/components/StatusTag.vue'
 import EntryIcon, { type EntryIconName } from '@/components/EntryIcon.vue'
 import { useDemo } from '@/stores/demo'
 import { useSession } from '@/stores/session'
-import { ROLE_LABEL, can, logout, applyMyAvatar } from '@/stores/session'
+import { ROLE_LABEL, can, logout, applyMyAvatar, clearRegionRequired } from '@/stores/session'
 import type { PageId } from '@/types'
 import { citiesOf, districtsOf, updateMyRegion, updateMyAvatar, uploadMyAvatar } from '@/services/profile'
 import { notify } from '@/composables/toast'
@@ -87,11 +87,13 @@ async function saveRegion(): Promise<void> {
   saving.value = true
   try {
     const result = await updateMyRegion(session.memberId ?? '', form.province, form.city, form.district)
+    if (result.ok) clearRegionRequired()
     notify(result.message, result.ok ? 'success' : 'error')
   } finally {
     saving.value = false
   }
 }
+
 /** 头像：6 款内置预设 + 本地上传 + 恢复默认（对齐 PC 端个人中心） */
 const PRESET_AVATARS = [1, 2, 3, 4, 5, 6]
 const avatarInput = ref<HTMLInputElement | null>(null)

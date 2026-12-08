@@ -357,6 +357,8 @@ export interface AppSession {
   familyName: string
   identity: string
   avatar: string
+  /** 后端判定：账号未录满省/市/区，需引导补录（分发账号豁免） */
+  regionRequired: boolean
   /** 会话恢复中 */
   restoring: boolean
 }

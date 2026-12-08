@@ -22,6 +22,11 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    // MapLibre GL 约 1.1MB，已被 /map 页懒加载隔离、不进首屏；
+    // 提高阈值以消除该已知大依赖的体积警告（并非异常膨胀）。
+    chunkSizeWarningLimit: 1200,
+  },
   // 对接后端 F:/javaProject/ninja3-family-manage（8081）；前端 /api 请求由代理转发，避免跨域。
   server: {
     proxy: {

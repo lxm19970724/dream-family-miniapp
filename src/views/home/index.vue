@@ -644,8 +644,8 @@ function authorAvatar(moment: Moment): string {
   &__moment-comments { margin-top: $sp-2; padding: $sp-2; border-radius: $radius-sm; background: $ink-50;
     p { font-size: $fs-xs; color: $text-secondary; padding: 2px 0; line-height: 1.5; strong { color: $brand-purple; font-weight: $fw-medium; } &.is-empty { color: $text-muted; } }
     // 朋友圈式点赞昵称行：红心 + 蓝色昵称、顿号分隔，仅本机可追溯的点赞人
-    p.is-likers { @include flex-center; justify-content: flex-start; flex-wrap: wrap; gap: 0 4px; color: $brand-purple; font-weight: $fw-medium;
-      svg { flex-shrink: 0; color: $color-danger; }
+    p.is-likers { @include flex-center; justify-content: flex-start; flex-wrap: wrap; gap: 0 4px; padding: 0; margin: 0; line-height: 1; min-height: 14px; color: $brand-purple; font-weight: $fw-medium; transform: translateY(-1px);
+      svg { flex-shrink: 0; width: 12px; height: 12px; color: $color-danger; }
     }
     > div { @include flex-center; gap: $sp-2; margin-top: $sp-2;
       input { flex: 1; min-width: 0; padding: 6px 8px; border: 1px solid $border-color; border-radius: $radius-sm; font-size: $fs-xs; background: $card-white; &:focus { border-color: $brand-purple; } }

@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import TabBar from '@/components/TabBar.vue'
 import QuickPublishSheet from '@/components/QuickPublishSheet.vue'
+import RegionGuideSheet from '@/components/RegionGuideSheet.vue'
 import { toast } from '@/composables/toast'
 
 const route = useRoute()
@@ -19,6 +20,7 @@ const showTabBar = computed(() => route.meta.hideTab !== true)
     </router-view>
     <TabBar v-if="showTabBar" />
     <QuickPublishSheet />
+    <RegionGuideSheet />
     <transition name="toast">
       <div v-if="toast.visible" class="mini-toast" :class="`is-${toast.tone}`" role="status">
         <span class="mini-toast__icon" aria-hidden="true">{{ toast.tone === 'error' ? '!' : toast.tone === 'success' ? '✓' : 'i' }}</span>

@@ -62,8 +62,18 @@ async function reloadTeams(): Promise<void> {
   myTeamId.value = mine?.id ?? ''
   teams.value = sortWithMine(list)
 }
+async function reloadMyTeam(): Promise<void> {
+  team.value = await getMyTeam()
+}
 
 const members = computed(() => team.value?.members ?? [])
+/** 成员视角：当前登录人是否为本队队长（用于放行「转让队长」入口） */
+const iAmCaptain = computed(() => {
+  const c = team.value?.captain
+  if (!c) return false
+  return !!(session.memberId && c.id === session.memberId)
+    || !!(session.account && c.account === session.account)
+})
 const totalMembers = computed(() => teams.value.reduce((sum, t) => sum + t.count, 0))
 /** 队伍是排班表：统计待补员队伍数（未满 10 人），无「出勤」概念 */
 const understaffed = computed(() => teams.value.filter((t) => t.count < TEAM_LIMIT).length)
@@ -183,12 +193,12 @@ async function saveMembers(): Promise<void> {
 }
 
 /** ===== 设队长：真实变动会发「仅本队可见」公告，标题/内容可改 ===== */
-interface CaptainTarget { team: TeamView; memberId: string; name: string }
+interface CaptainTarget { team: TeamView; memberId: string; name: string; transfer: boolean }
 const captainTarget = ref<CaptainTarget | null>(null)
 const noticeTitle = ref('')
 const noticeContent = ref('')
-function openCaptain(t: TeamView, memberId: string, name: string): void {
-  captainTarget.value = { team: t, memberId, name }
+function openCaptain(t: TeamView, memberId: string, name: string, transfer = false): void {
+  captainTarget.value = { team: t, memberId, name, transfer }
   noticeTitle.value = '深渊队伍队长调整'
   noticeContent.value = defaultCaptainNotice(t.name, name)
 }
@@ -203,7 +213,8 @@ async function confirmCaptain(): Promise<void> {
     notify(res.message || '队长已设置', res.ok ? 'success' : 'error')
     if (res.ok) {
       captainTarget.value = null
-      await reloadTeams()
+      if (isManager.value) await reloadTeams()
+      else await reloadMyTeam()
     }
   } catch (e) {
     notify(e instanceof Error ? e.message : '设置队长失败', 'error')
@@ -331,11 +342,18 @@ async function confirmCaptain(): Promise<void> {
               <span class="number-font">UID {{ m.account }}</span>
               <span class="mini-team__member-chal">挑战 {{ m.challengeCount }}</span>
               <i v-if="m.captain" class="mini-team__member-tag is-captain">队长</i>
+              <button
+                v-else-if="iAmCaptain"
+                type="button"
+                class="mini-team__member-set"
+                :disabled="busy"
+                @click="openCaptain(team!, m.id, m.name, true)"
+              >转让队长</button>
               <i v-else-if="m.id === session.memberId || m.account === session.account" class="mini-team__member-tag is-me">我</i>
             </article>
           </div>
         </section>
-        <p class="mini-team__hint">队伍由家族管理统一安排，成员暂不可调整排班。</p>
+        <p class="mini-team__hint">{{ iAmCaptain ? '你是本队队长，可将队长转让给队内其他成员；变动会自动发布本队公告。' : '队伍由家族管理统一安排；队长可在本队内转让队长身份。' }}</p>
         </div>
       </template>
       <EmptyState v-else title="尚未加入队伍" description="请联系家族管理安排队伍" glyph="◈" />
@@ -384,8 +402,8 @@ async function confirmCaptain(): Promise<void> {
     <!-- ===== 设队长公告弹窗 ===== -->
     <div v-if="captainTarget" class="mini-team__overlay" @click.self="captainTarget = null">
       <section class="mini-team__modal">
-        <h2>设队长 · {{ captainTarget.name }}</h2>
-        <p class="mini-team__modal-note">队长变动会自动发布一条「仅本队可见」公告，确认后生效。</p>
+        <h2>{{ captainTarget.transfer ? '转让队长' : '设队长' }} · {{ captainTarget.name }}</h2>
+        <p class="mini-team__modal-note">{{ captainTarget.transfer ? '转让后你将不再担任队长。' : '' }}队长变动会自动发布一条「仅本队可见」公告，确认后生效。</p>
         <label class="mini-team__field"><span>公告标题</span><input v-model="noticeTitle" maxlength="40" /></label>
         <label class="mini-team__field"><span>公告内容</span><textarea v-model="noticeContent" rows="3" maxlength="200" /></label>
         <footer class="mini-team__modal-foot">
