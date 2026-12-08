@@ -9,6 +9,7 @@ import { login as apiLogin, fetchMe, logout as apiLogout, type LoginResult, type
 import { hasToken, isTokenExpired, clearToken } from '@/api/token'
 import { loadAllData } from '@/api/data'
 import { openRegionGuide, resetRegionGuide } from '@/composables/regionGuide'
+import { cleanText } from '@/utils/display'
 import { useDemo, resetDemo } from './demo'
 
 /** 移动端允许登录的家族角色（白名单） */
@@ -77,11 +78,11 @@ function applyUser(user: LoginResult | MeResult): void {
   session.account = user.account
   session.role = user.role
   session.tenantId = user.tenantId
-  session.name = user.name ?? ''
+  session.name = cleanText(user.name)
   session.memberId = user.memberId ?? null
-  session.familyName = (user as LoginResult).familyName ?? ''
-  session.identity = (user as LoginResult).identity ?? ''
-  session.avatar = user.avatar ?? ''
+  session.familyName = cleanText((user as LoginResult).familyName)
+  session.identity = cleanText((user as LoginResult).identity)
+  session.avatar = cleanText(user.avatar)
   session.regionRequired = user.regionRequired === true
 }
 

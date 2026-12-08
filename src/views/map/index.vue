@@ -4,11 +4,12 @@ import { computed, onMounted, ref } from 'vue'
 import MiniHeader from '@/components/MiniHeader.vue'
 import KpiCard from '@/components/KpiCard.vue'
 import EmptyState from '@/components/EmptyState.vue'
+import AvatarBubble from '@/components/AvatarBubble.vue'
 import GeoMap from '@/components/GeoMap.vue'
-import { getGeoGeometry, getGeoStats } from '@/services/member'
+import { getGeoGeometry, getGeoMembers, getGeoStats } from '@/services/member'
 import { useDemo } from '@/stores/demo'
-import { useSession } from '@/stores/session'
-import type { GeoFeatureCollection, GeoStat } from '@/types'
+import { can, useSession } from '@/stores/session'
+import type { GeoFeatureCollection, GeoMember, GeoStat } from '@/types'
 
 const stats = ref<GeoStat[]>([])
 const geojson = ref<GeoFeatureCollection | null>(null)
@@ -16,15 +17,23 @@ const loading = ref(true)
 const mapError = ref('')
 const ranksRef = ref<HTMLElement | null>(null)
 
+// 家族管理可见成员名单；普通成员仅有聚合人数（后端 /geo/members 也会 403 兜底）
+const canViewMembers = computed(() => can('members'))
+const members = ref<GeoMember[]>([])
+const memberLoading = ref(false)
+const memberError = ref('')
+let memberSeq = 0
+
 // 下钻路径：全国 → 省 → 市 → 区。每项含 adcode（下钻用）与 title（标题用）
 const trail = ref<{ adcode: string; title: string }[]>([{ adcode: '100000', title: '全国' }])
 const level = computed(() => trail.value.length)
 const current = computed(() => trail.value[trail.value.length - 1])
 
-/** 加载某级：GeoJSON 切片 + 聚合人数并行拉取 */
+/** 加载某级：GeoJSON 切片 + 聚合人数 + 该级成员名单并行拉取（口径一致） */
 async function load(adcode: string, statLevel: number, parent?: string): Promise<void> {
   loading.value = true
   mapError.value = ''
+  const seq = ++memberSeq
   try {
     const [geo, list] = await Promise.all([
       getGeoGeometry(adcode),
@@ -40,6 +49,22 @@ async function load(adcode: string, statLevel: number, parent?: string): Promise
     mapError.value = '地图数据加载失败，请稍后重试'
   } finally {
     loading.value = false
+  }
+
+  // 名单独立加载：失败不影响地图；用序号丢弃下钻过程中的过期响应
+  if (!canViewMembers.value) { members.value = []; return }
+  memberLoading.value = true
+  memberError.value = ''
+  try {
+    const list = await getGeoMembers(statLevel, parent)
+    if (seq !== memberSeq) return
+    members.value = list
+  } catch {
+    if (seq !== memberSeq) return
+    members.value = []
+    memberError.value = '成员名单加载失败，请确认家族管理权限'
+  } finally {
+    if (seq === memberSeq) memberLoading.value = false
   }
 }
 
@@ -97,6 +122,21 @@ function drillFromRank(adcode: string): void {
   onSelect({ adcode, name: nameOf(adcode) })
   // 下钻后列表回到顶部；整页固定，只有排行列表内部滚动
   ranksRef.value?.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+/** 一键定位我所在省：全国视角 GeoJSON 里按省名反查 adcode，直接下钻并联动名单 */
+const myProvinceAdcode = computed(() => {
+  if (level.value !== 1 || !me.value?.province || !geojson.value) return ''
+  const target = me.value.province.replace(/(省|市|自治区|特别行政区|壮族|回族|维吾尔|自治州)$/g, '')
+  const hit = geojson.value.features.find((f) => {
+    const n = String(f.properties.name ?? '').replace(/(省|市|自治区|特别行政区|壮族|回族|维吾尔|自治州)$/g, '')
+    return n === target || n.includes(target) || target.includes(n)
+  })
+  return hit ? String(hit.properties.adcode) : ''
+})
+function jumpToMyProvince(): void {
+  if (!myProvinceAdcode.value) return
+  drillFromRank(myProvinceAdcode.value)
 }
 </script>
 
@@ -166,9 +206,38 @@ function drillFromRank(adcode: string): void {
       </ul>
     </section>
 
+    <!-- 成员名单面板：仅家族管理可见，随地图下钻联动刷新 -->
+    <section v-if="canViewMembers" class="mini-map__roster animate-rise-3">
+      <div class="mini-map__roster-head">
+        <h2><span class="mini-map__bar" aria-hidden="true" />{{ current.title }} · 成员名单</h2>
+        <span class="number-font">{{ members.length }} 人</span>
+      </div>
+
+      <button v-if="myProvinceAdcode" type="button" class="mini-map__quick" @click="jumpToMyProvince">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        查看我所在省（{{ me?.province }}）
+      </button>
+
+      <p v-if="memberLoading" class="mini-map__state">正在加载成员名单…</p>
+      <p v-else-if="memberError" class="mini-map__state is-error">{{ memberError }}</p>
+      <EmptyState v-else-if="!members.length" title="该地区暂无成员" description="切换地区看看" glyph="◈" />
+      <ul v-else class="mini-map__roster-list">
+        <li v-for="m in members" :key="m.memberId || m.account" class="mini-map__roster-item">
+          <AvatarBubble :name="m.name" :avatar="m.avatar" :size="36" />
+          <div class="mini-map__roster-info">
+            <div class="mini-map__roster-line">
+              <strong>{{ m.name }}</strong>
+              <span class="mini-map__roster-uid number-font">UID {{ m.account }}</span>
+            </div>
+            <p v-if="level === 1 && (m.city || m.district)" class="mini-map__roster-region">{{ m.province }} · {{ m.city }}{{ m.district ? ` · ${m.district}` : '' }}</p>
+          </div>
+        </li>
+      </ul>
+    </section>
+
     <p class="mini-map__privacy">
       <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-      仅展示聚合人数，不公开成员姓名与精确地区
+      {{ canViewMembers ? '成员名单仅家族管理可见，请妥善保管' : '仅展示聚合人数，不公开成员姓名与精确地区' }}
     </p>
   </main>
 </template>
@@ -218,8 +287,11 @@ function drillFromRank(adcode: string): void {
   &__rank-name { width: 52px; flex-shrink: 0; font-size: 11px; color: $text-primary; @include ellipsis; }
   // 进度条用浅品牌色，避免单项 100% 时被误认成深色滚动条
   &__rank-bar { flex: 1; height: 5px; border-radius: $radius-pill; background: $ink-50; overflow: hidden; div { height: 100%; border-radius: $radius-pill; background: linear-gradient(90deg, rgba($brand-purple, .55), rgba($brand-purple, .28)); transition: width $dur-slow $ease-out; } }
-  &__rank strong { width: 26px; text-align: right; flex-shrink: 0; font-size: 12px; color: $text-primary; }
-  &__rank-arrow { flex-shrink: 0; width: 12px; text-align: center; color: $brand-purple; font-size: 16px; line-height: 1; }
+  // 数字与箭头同处 flex 行：两者都显式 line-height:1，避免 strong 继承全局行高
+  // 导致字形 ink 中心比箭头偏高/偏低（红框处的「1 ›」不齐即为该原因）
+  &__rank strong { width: 26px; text-align: right; flex-shrink: 0; font-size: 12px; line-height: 1; color: $text-primary; }
+  // › 字形在 16px 字体下 ink 偏下约 2px（实测），上移使其与数字视觉中心重合
+  &__rank-arrow { flex-shrink: 0; width: 12px; text-align: center; color: $brand-purple; font-size: 16px; line-height: 1; transform: translateY(-2px); }
   // 未录入地区项：弱化、隐藏下钻箭头
   &__rank-btn.is-unassigned {
     .mini-map__rank-name { color: $text-muted; }
@@ -227,6 +299,18 @@ function drillFromRank(adcode: string): void {
     .mini-map__rank-bar > div { background: $ink-300; }
     .mini-map__rank-arrow { visibility: hidden; }
   }
+
+  // 成员名单：与地图同页联动，随下钻层级刷新；仅家族管理渲染
+  &__roster { margin: $section-gap $sp-4 0; padding: $sp-4; border-radius: $radius-lg; background: $card-white; box-shadow: $shadow-sm; }
+  &__roster-head { @include flex-between; margin-bottom: $sp-3; h2 { @include title-font; @include flex-center; justify-content: flex-start; gap: $sp-2; font-size: 15px; } > span { font-size: 12px; color: $text-muted; } }
+  &__quick { @include flex-center; gap: 5px; width: 100%; margin-bottom: $sp-3; padding: 8px 10px; border: 1px solid rgba($brand-purple, .22); border-radius: $radius-md; background: rgba($brand-purple, .06); color: $brand-purple; font-size: 12px; @include pressable; }
+  &__roster-list { max-height: min(46dvh, 340px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+  &__roster-item { @include flex-center; justify-content: flex-start; gap: $sp-3; padding: $sp-2 0; border-bottom: 1px solid $border-color; &:last-child { border-bottom: none; } }
+  &__roster-info { flex: 1; min-width: 0; }
+  &__roster-line { @include flex-between; gap: $sp-2; strong { font-size: 13px; color: $text-primary; font-weight: 600; @include ellipsis; } }
+  &__roster-uid { flex-shrink: 0; font-size: 11px; color: $text-muted; }
+  &__roster-info p { margin: 3px 0 0; font-size: 11px; color: $text-muted; }
+  &__roster-region { @include ellipsis; }
 
   &__privacy { @include flex-center; justify-content: center; gap: 5px; margin: $section-gap $sp-4 0; font-size: 12px; color: $text-muted; }
 }
@@ -257,6 +341,10 @@ function drillFromRank(adcode: string): void {
     &__rank-no { width: 24px; height: 24px; }
     &__rank-bar { height: 8px; }
     &__rank strong { font-size: 13px; }
+    &__roster { margin: $section-gap-lg $sp-6 0; padding: $sp-5; }
+    &__roster-head h2 { font-size: 18px; }
+    &__roster-list { max-height: min(420px, 52dvh); }
+    &__roster-item { padding: $sp-3 0; }
     &__privacy { font-size: 11px; margin: $section-gap-lg $sp-6 0; }
   }
 }

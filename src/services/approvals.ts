@@ -5,6 +5,7 @@
  */
 import { request } from '@/api/http'
 import { adaptRedemption, fmtTime } from '@/api/adapters'
+import { cleanText, operatorText, optionalText } from '@/utils/display'
 import { refreshData } from './refresh'
 import { can } from '@/stores/session'
 import type { PointApplication, Redemption } from '@/types'
@@ -40,8 +41,6 @@ export interface LedgerAppealRow {
   reviewNote: string
 }
 
-function str(value: unknown): string { return value === null || value === undefined ? '' : String(value) }
-
 function denied(message: string): ServiceResult { return { ok: false, message } }
 
 /** 待审加分申请（复用同一后端接口） */
@@ -50,16 +49,16 @@ export async function fetchPointApplications(): Promise<PointApplication[]> {
     params: { status: 'pending', page: 1, size: 100 },
   })
   return (res?.list ?? []).map((raw) => ({
-    id: str(raw.id),
-    memberId: str(raw.memberId),
-    itemId: str(raw.itemId),
-    itemName: str(raw.itemName),
+    id: cleanText(raw.id),
+    memberId: cleanText(raw.memberId),
+    itemId: cleanText(raw.itemId),
+    itemName: cleanText(raw.itemName),
     points: Number(raw.points ?? 0),
-    reason: str(raw.reason),
+    reason: cleanText(raw.reason),
     status: (raw.status ?? 'pending') as PointApplication['status'],
     appliedAt: fmtTime(raw.appliedAt),
-    reviewNote: raw.reviewNote ? str(raw.reviewNote) : undefined,
-    attachments: Array.isArray(raw.attachments) ? raw.attachments.map(str) : [],
+    reviewNote: optionalText(raw.reviewNote),
+    attachments: Array.isArray(raw.attachments) ? raw.attachments.map(cleanText) : [],
   }))
 }
 
@@ -85,15 +84,15 @@ export async function fetchDeductAppeals(): Promise<DeductAppealRow[]> {
     params: { status: 'appealed', page: 1, size: 100 },
   })
   return (res?.list ?? []).map((raw) => ({
-    id: str(raw.id),
-    memberId: str(raw.memberId),
-    itemName: str(raw.itemName),
+    id: cleanText(raw.id),
+    memberId: cleanText(raw.memberId),
+    itemName: cleanText(raw.itemName),
     points: Number(raw.points ?? 0),
-    reason: str(raw.reason),
-    appealReason: str(raw.appealReason),
+    reason: cleanText(raw.reason),
+    appealReason: cleanText(raw.appealReason),
     appealedAt: fmtTime(raw.appealedAt),
-    status: str(raw.status),
-    reviewNote: str(raw.reviewNote),
+    status: cleanText(raw.status),
+    reviewNote: cleanText(raw.reviewNote),
   }))
 }
 
@@ -103,16 +102,16 @@ export async function fetchLedgerAppeals(): Promise<LedgerAppealRow[]> {
     params: { status: 'appealed' },
   })
   return (res ?? []).map((raw) => ({
-    id: str(raw.id),
-    memberId: str(raw.memberId),
+    id: cleanText(raw.id),
+    memberId: cleanText(raw.memberId),
     amount: Number(raw.amount ?? 0),
-    reason: str(raw.reason),
-    operator: str(raw.operatorName ?? raw.operator),
-    appealReason: str(raw.appealReason),
-    appealAttachments: Array.isArray(raw.appealAttachments) ? raw.appealAttachments.map(str) : [],
+    reason: cleanText(raw.reason),
+    operator: operatorText(raw.operatorName ?? raw.operator),
+    appealReason: cleanText(raw.appealReason),
+    appealAttachments: Array.isArray(raw.appealAttachments) ? raw.appealAttachments.map(cleanText) : [],
     appealedAt: fmtTime(raw.appealedAt),
-    status: str(raw.appealStatus),
-    reviewNote: str(raw.appealReviewNote),
+    status: cleanText(raw.appealStatus),
+    reviewNote: cleanText(raw.appealReviewNote),
   }))
 }
 

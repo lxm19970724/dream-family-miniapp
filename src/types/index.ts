@@ -316,6 +316,17 @@ export interface TeamView {
 /** 后端 /geo/stats 原始聚合：只有 adcode + 人数，无成员身份 */
 export interface GeoStat { adcode: string; count: number }
 
+/** 后端 /geo/members 下钻地区成员（仅家族管理可读）：昵称 + UID + 地区 */
+export interface GeoMember {
+  memberId: string
+  account: string
+  name: string
+  avatar: string
+  province: string
+  city: string
+  district: string
+}
+
 /** 行政区 GeoJSON（后端 /geo/map/{adcode} 返回） */
 export interface GeoFeatureCollection {
   type: 'FeatureCollection'

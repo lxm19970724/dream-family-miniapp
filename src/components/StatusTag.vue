@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** 状态 / 职位 / 来源标签（v2）：前置小圆点 + 精致 pill，口径与原型一致 */
 import { computed } from 'vue'
+import { cleanText } from '@/utils/display'
 
 type Tone = 'purple' | 'coral' | 'yellow' | 'green' | 'gray' | 'blue'
 interface Props {
@@ -31,11 +32,12 @@ const TONE_BY_VALUE: Record<string, Tone> = {
   member: 'gray',
 }
 const resolvedTone = computed<Tone>(() => props.tone === 'gray' ? (TONE_BY_VALUE[props.value] ?? 'gray') : props.tone)
-const text = computed(() => props.label || props.value)
+/** none/null/undefined 等占位值不渲染标签，避免出现 `• none` */
+const text = computed(() => cleanText(props.label) || cleanText(props.value))
 </script>
 
 <template>
-  <span class="status-tag" :class="`tone-${resolvedTone}`">
+  <span v-if="text" class="status-tag" :class="`tone-${resolvedTone}`">
     <i class="status-tag__dot" aria-hidden="true" />
     {{ text }}
   </span>

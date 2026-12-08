@@ -4,16 +4,11 @@
  */
 import { request } from '@/api/http'
 import { adaptMember, fmtTime } from '@/api/adapters'
+import { cleanText, optionalText, operatorText } from '@/utils/display'
 import { refreshData } from './refresh'
 import type { Member, PointApplication } from '@/types'
 
 interface PageResult<T> { list: T[]; total: number }
-
-/** 后端自动流水可能把上传人或空值写成字符串 "none"，统一展示为「系统」 */
-function displayOperator(raw: Record<string, unknown>): string {
-  const value = String(raw.operatorName ?? raw.operator ?? '').trim()
-  return !value || /^(none|null|undefined)$/i.test(value) ? '系统' : value
-}
 
 /** 预设加分项/减分项（后端 /point-apply-items、/point-deduct-items 返回同构） */
 export interface AdjustRuleItem {
@@ -49,15 +44,15 @@ export async function getAdminLedger(): Promise<AdminLedgerRow[]> {
     params: { page: 1, size: 200 },
   })
   return (res?.list ?? []).map((raw) => ({
-    id: String(raw.id ?? ''),
-    memberId: String(raw.memberId ?? ''),
-    memberName: String(raw.memberName ?? ''),
+    id: cleanText(raw.id),
+    memberId: cleanText(raw.memberId),
+    memberName: cleanText(raw.memberName),
     time: fmtTime(raw.time),
     amount: Number(raw.amount ?? 0),
-    type: String(raw.type ?? ''),
-    reason: String(raw.reason ?? ''),
-    operator: displayOperator(raw),
-    appealStatus: raw.appealStatus ? String(raw.appealStatus) : undefined,
+    type: cleanText(raw.type),
+    reason: cleanText(raw.reason),
+    operator: operatorText(raw.operatorName ?? raw.operator),
+    appealStatus: optionalText(raw.appealStatus),
   }))
 }
 
@@ -67,15 +62,15 @@ export async function getPendingApplications(): Promise<PointApplication[]> {
     params: { status: 'pending', page: 1, size: 100 },
   })
   return (res?.list ?? []).map((raw) => ({
-    id: String(raw.id ?? ''),
-    memberId: String(raw.memberId ?? ''),
-    itemId: String(raw.itemId ?? ''),
-    itemName: String(raw.itemName ?? ''),
+    id: cleanText(raw.id),
+    memberId: cleanText(raw.memberId),
+    itemId: cleanText(raw.itemId),
+    itemName: cleanText(raw.itemName),
     points: Number(raw.points ?? 0),
-    reason: String(raw.reason ?? ''),
-    status: (raw.status ?? 'pending') as PointApplication['status'],
+    reason: cleanText(raw.reason),
+    status: (cleanText(raw.status) || 'pending') as PointApplication['status'],
     appliedAt: fmtTime(raw.appliedAt),
-    reviewNote: raw.reviewNote ? String(raw.reviewNote) : undefined,
+    reviewNote: optionalText(raw.reviewNote),
   }))
 }
 
@@ -84,9 +79,9 @@ export async function getAdjustRules(mode: 'gain' | 'loss'): Promise<AdjustRuleI
   const url = mode === 'gain' ? '/point-apply-items' : '/point-deduct-items'
   const res = await request<AdjustRuleItem[]>(url, { params: { enabledOnly: true } })
   return (res ?? []).map((item) => ({
-    id: String(item.id ?? ''),
-    name: String(item.name ?? ''),
-    description: item.description ? String(item.description) : undefined,
+    id: cleanText(item.id),
+    name: cleanText(item.name),
+    description: optionalText(item.description),
     points: Math.abs(Number(item.points ?? 0)),
   }))
 }

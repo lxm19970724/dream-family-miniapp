@@ -4,9 +4,10 @@
  */
 import { request } from '@/api/http'
 import { fmtTime } from '@/api/adapters'
+import { cleanText, optionalText, operatorText } from '@/utils/display'
 import type {
   PointDeduction, PointFlowRow, PointApplyItem, PointApplication,
-  AbyssReport, TeamView, Announcement, GeoStat, GeoFeatureCollection,
+  AbyssReport, TeamView, Announcement, GeoStat, GeoFeatureCollection, GeoMember,
 } from '@/types'
 
 interface PageResult<T> { list: T[]; total: number }
@@ -29,37 +30,42 @@ export function getMyLedger(keyword = ''): Promise<PointFlowRow[]> {
   }).then((res) => (res?.list ?? []).map(adaptLedgerRow))
 }
 
-/** 后端自动流水可能把上传人或空值写成字符串 "none"，统一展示为「系统」 */
-function displayOperator(raw: Record<string, unknown>): string {
-  const value = String(raw.operatorName ?? raw.operator ?? '').trim()
-  return !value || /^(none|null|undefined)$/i.test(value) ? '系统' : value
-}
-
 function adaptLedgerRow(raw: Record<string, unknown>): PointFlowRow {
   const amount = Number(raw.amount ?? 0)
-  const rawType = String(raw.type ?? '')
-  const appealStatus = raw.appealStatus ? String(raw.appealStatus) : undefined
+  const rawType = cleanText(raw.type)
+  const appealStatus = optionalText(raw.appealStatus)
   const TYPE_TAG: Record<string, string> = {
     rule: '战报结算', auto: '深渊加分', redeem: '兑换扣减', refund: '积分退回',
     init: '初始积分', apply: '申请加分', deduct: '减分扣分', appeal: '申诉返还', manual: '管理员调整',
   }
   return {
     id: String(raw.id ?? ''),
-    time: String(raw.time ?? ''),
+    time: cleanText(raw.time),
     amount,
-    reason: String(raw.reason ?? '—'),
-    operator: displayOperator(raw),
+    reason: cleanText(raw.reason) || '—',
+    operator: operatorText(raw.operatorName ?? raw.operator),
     kind: amount >= 0 ? 'gain' : 'loss',
-    tag: TYPE_TAG[rawType] ?? rawType ?? '积分变动',
+    tag: TYPE_TAG[rawType] || rawType || '积分变动',
     appealStatus,
   }
 }
 
 /** 我的减分项记录（用于扣分申诉入口） */
 export function getMyDeductions(): Promise<PointDeduction[]> {
-  return request<PageResult<PointDeduction>>('/me/point-deductions', {
+  return request<PageResult<Record<string, unknown>>>('/me/point-deductions', {
     params: { page: 1, size: 200 },
-  }).then((res) => res?.list ?? [])
+  }).then((res) => (res?.list ?? []).map((raw) => ({
+    id: cleanText(raw.id),
+    itemName: cleanText(raw.itemName),
+    points: Number(raw.points ?? 0),
+    reason: cleanText(raw.reason),
+    operator: operatorText(raw.operatorName ?? raw.operator),
+    status: (cleanText(raw.status) || 'active') as PointDeduction['status'],
+    deductedAt: cleanText(raw.deductedAt),
+    appealedAt: optionalText(raw.appealedAt),
+    appealReason: optionalText(raw.appealReason),
+    reviewNote: optionalText(raw.reviewNote),
+  })))
 }
 
 /** 可申请的加分项 */
@@ -79,16 +85,16 @@ export function getMyApplications(): Promise<PointApplication[]> {
   return request<PageResult<Record<string, unknown>>>('/me/point-applications', {
     params: { page: 1, size: 100 },
   }).then((res) => (res?.list ?? []).map((raw) => ({
-    id: String(raw.id ?? ''),
-    memberId: String(raw.memberId ?? ''),
-    itemId: String(raw.itemId ?? ''),
-    itemName: String(raw.itemName ?? ''),
+    id: cleanText(raw.id),
+    memberId: cleanText(raw.memberId),
+    itemId: cleanText(raw.itemId),
+    itemName: cleanText(raw.itemName),
     points: Number(raw.points ?? 0),
-    reason: String(raw.reason ?? ''),
-    status: (raw.status ?? 'pending') as PointApplication['status'],
+    reason: cleanText(raw.reason),
+    status: (cleanText(raw.status) || 'pending') as PointApplication['status'],
     appliedAt: fmtTime(raw.appliedAt),
-    reviewNote: raw.reviewNote ? String(raw.reviewNote) : undefined,
-    attachments: Array.isArray(raw.attachments) ? raw.attachments.map(String) : [],
+    reviewNote: optionalText(raw.reviewNote),
+    attachments: Array.isArray(raw.attachments) ? raw.attachments.map(cleanText) : [],
   })))
 }
 
@@ -193,24 +199,39 @@ export function getGeoGeometry(adcode: string): Promise<GeoFeatureCollection | n
   return request<GeoFeatureCollection | null>(`/geo/map/${encodeURIComponent(adcode)}`)
 }
 
+/**
+ * 下钻地区的成员名单（昵称 + UID）：需 members 权限，后端按 tenant 隔离。
+ * 与 /geo/stats 共用过滤口径，人数与名单一致；普通成员调用会被后端 403 拒绝。
+ */
+export function getGeoMembers(level = 1, parent = ''): Promise<GeoMember[]> {
+  return request<GeoMember[]>('/geo/members', {
+    params: { level, ...(parent ? { parent } : {}) },
+  }).then((list) => (Array.isArray(list) ? list : []).map((raw) => ({
+    memberId: cleanText(raw.memberId),
+    account: cleanText(raw.account),
+    name: cleanText(raw.name),
+    avatar: cleanText(raw.avatar),
+    province: cleanText(raw.province),
+    city: cleanText(raw.city),
+    district: cleanText(raw.district),
+  })))
+}
+
 /** ===== 公告（成员只读已发布） ===== */
 export function getAnnouncements(): Promise<Announcement[]> {
   return request<PageResult<Record<string, unknown>>>('/announcements', {
     params: { status: 'published', page: 1, size: 500 },
-  }).then((res) => (res?.list ?? []).map((raw) => {
-    const publishedAt = String(raw.publishedAt ?? '')
-    return {
-      id: String(raw.id ?? ''),
-      kind: raw.kind === '通知' ? '通知' : '公告',
-      title: String(raw.title ?? ''),
-      content: String(raw.content ?? ''),
-      image: raw.image ? String(raw.image) : null,
-      pinned: Boolean(raw.pinned),
-      status: 'published' as const,
-      publishedAt,
-      publisher: String(raw.publisher ?? ''),
-      auto: Boolean(raw.auto),
-      tag: raw.tag ? String(raw.tag) : undefined,
-    }
-  }))
+  }).then((res) => (res?.list ?? []).map((raw) => ({
+    id: cleanText(raw.id),
+    kind: raw.kind === '通知' ? '通知' : '公告',
+    title: cleanText(raw.title),
+    content: cleanText(raw.content),
+    image: raw.image ? cleanText(raw.image) : null,
+    pinned: Boolean(raw.pinned),
+    status: 'published' as const,
+    publishedAt: fmtTime(raw.publishedAt),
+    publisher: cleanText(raw.publisher),
+    auto: Boolean(raw.auto),
+    tag: optionalText(raw.tag),
+  })))
 }

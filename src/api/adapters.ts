@@ -2,16 +2,15 @@
  * 后端实体 → 小程序前端类型适配。
  * 后端字段命名与历史 mock 类型有差异，统一在此转换，页面继续按原字段名读取。
  */
+import { cleanText, optionalText } from '@/utils/display'
 import type {
   AbyssReport, Announcement, Member, Moment, Redemption, RewardItem, Tenant,
 } from '@/types'
 
 export function displayName(raw: unknown): string {
-  if (!raw) return ''
-  return String(raw)
+  return cleanText(raw)
     .replace(/\p{M}/gu, '')
     .replace(/[\u0F00-\u0FFF]/gu, '')
-    .trim()
 }
 
 export function splitNameUid(raw: unknown): { name: string; uid: string } {
@@ -26,12 +25,11 @@ export function splitNameUid(raw: unknown): { name: string; uid: string } {
 }
 
 export function fmtTime(value: unknown): string {
-  if (!value) return ''
-  return String(value).replace('T', ' ').slice(0, 16)
+  return cleanText(value).replace('T', ' ').slice(0, 16)
 }
 
 export function fmtDate(value: unknown): string {
-  return value ? String(value).slice(0, 10) : ''
+  return cleanText(value).slice(0, 10)
 }
 
 export function adaptMember(raw: Record<string, unknown>): Member {
@@ -40,20 +38,20 @@ export function adaptMember(raw: Record<string, unknown>): Member {
     account: String(raw.account ?? ''),
     name: displayName(raw.nameDisplay ?? raw.name ?? ''),
     role: (raw.role ?? 'member') as Member['role'],
-    job: (raw.job as string | null) ?? null,
+    job: cleanText(raw.job) || null,
     level: (raw.level as number | null) ?? null,
-    title: String(raw.title ?? ''),
+    title: cleanText(raw.title),
     points: Number(raw.points ?? 0),
     frozen: Number(raw.frozen ?? 0),
-    avatar: String(raw.avatar ?? ''),
-    status: (raw.status ?? 'active') as Member['status'],
+    avatar: cleanText(raw.avatar),
+    status: (cleanText(raw.status) || 'active') as Member['status'],
     join: fmtDate(raw.joinDate ?? raw.join),
-    lastActive: String(raw.lastActive ?? ''),
-    team: (raw.team as string | null) ?? null,
+    lastActive: cleanText(raw.lastActive),
+    team: cleanText(raw.team) || null,
     captain: Boolean(raw.captain),
-    province: String(raw.province ?? ''),
-    city: String(raw.city ?? ''),
-    district: String(raw.district ?? ''),
+    province: cleanText(raw.province),
+    city: cleanText(raw.city),
+    district: cleanText(raw.district),
     accountStatus: (raw.accountStatus ?? 'active') as Member['accountStatus'],
     lastLogin: fmtTime(raw.lastLogin),
     challengeCount: Number(raw.challengeCount ?? 0),
@@ -68,7 +66,7 @@ export function adaptAbyssReport(raw: Record<string, unknown>): AbyssReport {
     week: String(raw.week ?? ''),
     date: String(raw.date ?? ''),
     uploadedAt: fmtTime(raw.uploadedAt),
-    uploadedBy: String(raw.uploadedBy ?? ''),
+    uploadedBy: cleanText(raw.uploadedBy),
     rows: rows.map((row) => {
       const parts = splitNameUid(row.uid)
       const uid = parts.uid || String(row.uid ?? '')
@@ -90,48 +88,48 @@ export function adaptAbyssReport(raw: Record<string, unknown>): AbyssReport {
 
 export function adaptRewardItem(raw: Record<string, unknown>): RewardItem {
   return {
-    id: String(raw.id ?? ''),
-    name: String(raw.name ?? ''),
-    desc: String(raw.description ?? raw.desc ?? ''),
+    id: cleanText(raw.id),
+    name: cleanText(raw.name),
+    desc: cleanText(raw.description ?? raw.desc),
     cost: Number(raw.cost ?? 0),
     stock: Number(raw.stock ?? 0),
     limit: Number(raw.limitCount ?? raw.limit ?? 0),
     status: (raw.status ?? 'on') as RewardItem['status'],
-    glyph: String(raw.glyph ?? ''),
-    g1: String(raw.g1 ?? ''),
-    g2: String(raw.g2 ?? ''),
+    glyph: cleanText(raw.glyph),
+    g1: cleanText(raw.g1),
+    g2: cleanText(raw.g2),
   }
 }
 
 export function adaptRedemption(raw: Record<string, unknown>): Redemption {
   return {
-    id: String(raw.id ?? ''),
-    memberId: String(raw.memberId ?? ''),
-    itemId: String(raw.itemId ?? ''),
-    itemName: String(raw.itemName ?? ''),
+    id: cleanText(raw.id),
+    memberId: cleanText(raw.memberId),
+    itemId: cleanText(raw.itemId),
+    itemName: cleanText(raw.itemName),
     cost: Number(raw.cost ?? 0),
-    status: (raw.status ?? 'pending') as Redemption['status'],
+    status: (cleanText(raw.status) || 'pending') as Redemption['status'],
     applied: fmtTime(raw.applied),
-    contact: String(raw.contact ?? ''),
-    note: String(raw.note ?? ''),
-    reviewer: String(raw.reviewer ?? ''),
+    contact: cleanText(raw.contact),
+    note: cleanText(raw.note),
+    reviewer: cleanText(raw.reviewer),
     timeline: (Array.isArray(raw.timeline) ? raw.timeline : []) as Redemption['timeline'],
   }
 }
 
 export function adaptAnnouncement(raw: Record<string, unknown>): Announcement {
   return {
-    id: String(raw.id ?? ''),
-    kind: (raw.kind ?? '公告') as Announcement['kind'],
-    title: String(raw.title ?? ''),
-    content: String(raw.content ?? ''),
-    image: (raw.image as string | null) ?? null,
+    id: cleanText(raw.id),
+    kind: (cleanText(raw.kind) || '公告') as Announcement['kind'],
+    title: cleanText(raw.title),
+    content: cleanText(raw.content),
+    image: raw.image ? cleanText(raw.image) : null,
     pinned: Boolean(raw.pinned),
-    status: (raw.status ?? 'published') as Announcement['status'],
+    status: (cleanText(raw.status) || 'published') as Announcement['status'],
     publishedAt: fmtTime(raw.publishedAt),
-    publisher: String(raw.publisher ?? ''),
+    publisher: cleanText(raw.publisher),
     auto: raw.auto as boolean | undefined,
-    tag: raw.tag as string | undefined,
+    tag: optionalText(raw.tag),
   }
 }
 
@@ -152,15 +150,15 @@ export function adaptMoment(raw: Record<string, unknown>): Moment {
     ? (raw.images as unknown[]).map(normalizeMomentImage).filter((u): u is string => u !== null)
     : []
   return {
-    id: String(raw.id ?? ''),
-    memberId: String(raw.memberId ?? ''),
-    memberName: raw.memberName ? String(raw.memberName) : undefined,
-    memberAvatar: raw.memberAvatar ? String(raw.memberAvatar) : undefined,
-    content: String(raw.content ?? ''),
+    id: cleanText(raw.id),
+    memberId: cleanText(raw.memberId),
+    memberName: optionalText(raw.memberName),
+    memberAvatar: optionalText(raw.memberAvatar),
+    content: cleanText(raw.content),
     images,
     time: fmtTime(raw.time),
     likes: Number(raw.likes ?? 0),
-    likedBy: (Array.isArray(raw.likedBy) ? raw.likedBy : []) as string[],
+    likedBy: (Array.isArray(raw.likedBy) ? raw.likedBy.map(cleanText).filter(Boolean) : []),
     likedByMe: raw.likedByMe === true,
     comments: (Array.isArray(raw.comments) ? raw.comments : []) as Moment['comments'],
   }
