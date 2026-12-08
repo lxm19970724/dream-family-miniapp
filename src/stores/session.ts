@@ -4,7 +4,7 @@
  * admin（账号分发/租户建档）与 dev 全部在 PC 端完成，移动端登录层直接拒绝。
  */
 import { reactive } from 'vue'
-import type { AppSession, BackendRole, MenuGroup, PageId, Role } from '@/types'
+import type { AppSession, BackendRole, PageId, Role } from '@/types'
 import { login as apiLogin, fetchMe, logout as apiLogout, type LoginResult, type MeResult } from '@/api/auth'
 import { hasToken, isTokenExpired, clearToken } from '@/api/token'
 import { loadAllData } from '@/api/data'
@@ -30,7 +30,6 @@ export const ACCESS: Record<Role, PageId[]> = {
 }
 
 export const ALL_ROLES: Role[] = ['leader', 'vice', 'elder', 'member']
-export const FAMILY_ROLES: Role[] = ['leader', 'vice', 'elder', 'member']
 export const ROLE_LABEL: Record<Role, string> = {
   leader: '族长',
   vice: '副族长',
@@ -48,12 +47,6 @@ export const REMEMBER_KEY = 'family_remember'
 export function can(pageId: PageId, session: AppSession = useSession()): boolean {
   if (!session.authed) return false
   return ACCESS[session.role]?.includes(pageId) ?? false
-}
-
-export function appointableRoles(role: Role): Role[] {
-  if (role === 'leader') return ['vice', 'elder', 'member']
-  if (role === 'vice') return ['elder', 'member']
-  return []
 }
 
 function emptySession(): AppSession {
@@ -158,23 +151,4 @@ export function loadRemember(): { account: string; password: string } | null {
 
 export function clearRemember(): void {
   try { localStorage.removeItem(REMEMBER_KEY) } catch { /* 忽略 */ }
-}
-
-/** 顶层菜单（按 can() 过滤；小程序仅用「我的空间」分组） */
-export function getMenu(role: Role): MenuGroup[] {
-  const groups: MenuGroup[] = [
-    {
-      label: '我的空间',
-      items: [
-        { id: 'home', name: '首页', icon: 'dashboard' },
-        { id: 'shop', name: '兑换商城', icon: 'gift' },
-        { id: 'requests', name: '我的申请', icon: 'audit' },
-        { id: 'moments', name: '家族动态', icon: 'team' },
-        { id: 'profile', name: '我的', icon: 'user' },
-      ],
-    },
-  ]
-  return groups
-    .map((group) => ({ label: group.label, items: group.items.filter((item) => can(item.id, { ...session, role })) }))
-    .filter((group) => group.items.length > 0)
 }

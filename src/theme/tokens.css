@@ -1,7 +1,0 @@
-/*
- * 小程序端 CSS 变量由 src/assets/scss/_css-vars.scss 编译输出（唯一令牌源）。
- * 本文件仅声明颜色方案，避免复制令牌产生分叉。
- */
-:root {
-  color-scheme: light;
-}

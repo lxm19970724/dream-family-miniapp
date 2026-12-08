@@ -7,7 +7,7 @@ import { request } from '@/api/http'
 import { adaptRedemption, fmtTime } from '@/api/adapters'
 import { refreshData } from './refresh'
 import { can } from '@/stores/session'
-import type { PageId, PointApplication, Redemption } from '@/types'
+import type { PointApplication, Redemption } from '@/types'
 
 interface PageResult<T> { list: T[]; total: number }
 
@@ -181,10 +181,4 @@ export async function reviewLedgerAppeal(
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : '审核失败' }
   }
-}
-
-/** 审批中心可见性：任一审核权限即可进入 */
-export function canAccessApprovals(): boolean {
-  const pageIds: PageId[] = ['points', 'redemptions']
-  return pageIds.some((id) => can(id))
 }

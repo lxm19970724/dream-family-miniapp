@@ -4,7 +4,6 @@
  */
 
 /** ===== 基础联合类型 ===== */
-export type AppMode = 'dev' | 'family'
 /**
  * 移动端登录角色：仅家族管理与普通成员。
  * 账号分发 / 租户建档（admin）与平台角色（dev）只在 PC 端使用，不进移动端。
@@ -314,8 +313,6 @@ export interface TeamView {
   captain: { id: string; name: string; account: string } | null
   members: { id: string; name: string; account: string; captain: boolean; challengeCount: number }[]
 }
-export interface RegionCount { name: string; count: number; code?: string }
-
 /** 后端 /geo/stats 原始聚合：只有 adcode + 人数，无成员身份 */
 export interface GeoStat { adcode: string; count: number }
 
@@ -364,25 +361,5 @@ export interface AppSession {
   restoring: boolean
 }
 
-export interface MenuItem { id: PageId; name: string; icon: string; badge?: 'pending' | 'myPending' | 'content' }
-export interface MenuGroup { label: string; items: MenuItem[] }
-
-/** Mock 服务层统一响应，便于未来替换真实 API */
-export interface MockResult<T> { code: 0 | 1; data: T; message: string }
-
 /** ===== 关键操作入参 / 出参 ===== */
-export interface SettleInput { week: string; operator: string; createMissing: boolean }
-export interface SettleIssue {
-  kind: 'unregistered' | 'over-cap' | 'zero-damage' | 'duplicate'
-  uid?: string
-  message: string
-}
-export interface SettleDetail extends AbyssReportRow { memberId: string | null; ruleHit: string }
-export interface SettleResult {
-  ok: boolean
-  issues: SettleIssue[]
-  details: SettleDetail[]
-  granted: { memberId: string; points: number }[]
-  ledger: PointLedger[]
-}
 export interface RedeemInput { memberId: string; itemId: string; note: string }
